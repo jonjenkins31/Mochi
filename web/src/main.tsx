@@ -1,4 +1,5 @@
-// The shared screen: header, an optional stage the app fills, the chat, and a side panel (Agentic plus the app's tabs).
+// The shared screen: an optional stage the app fills, the chat, and a side panel (Agentic plus the app's tabs). Its
+// container and navigation are the NexusUI app shell (app-shell/, copied from NexusUI: Aether Studio's sidebar, no header).
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './aether-tokens.css';
@@ -7,6 +8,7 @@ import { health, interrupt, listen, loadConfig, say, type Config, type Health } 
 import { empty, onEvent, sent, type AgentEvent } from './chat.ts';
 import { Chat } from './Chat.tsx';
 import { voice } from './voice.ts';
+import { AppShell } from './app-shell/AppShell.tsx';
 
 const speaker = voice();
 
@@ -51,13 +53,14 @@ function App() {
     if (!(await say(text, who.current))) setChat(c => onEvent(onEvent(c, { event: 'status', text: 'error: the agent is not ready yet' }), { event: 'done' }));
   };
 
+  const ready = h?.ready ?? (!!h?.brain && h.brain !== 'scripted');
   return (
-    <div className="app">
-      <header className="bar">
-        <div className="brand"><i />{cfg.title}</div>
-        <div className="pill"><span className={`dot ${(h?.ready ?? (!!h?.brain && h.brain !== 'scripted')) ? 'ok' : ''}`} />{h?.brain ?? 'Connecting…'}</div>
-      </header>
-      <main className={`panes ${cfg.stage ? 'with-stage' : ''}`}>
+    <AppShell id="mochi" brand={{ name: 'Jaeger', suffix: cfg.title, mark: <i className="mark" /> }}
+      sections={[{ id: 'workspace', title: 'Workspace', items: [{ id: 'home', label: 'Conversation', icon: 'comment' }] }]} current="home"
+      tools={[{ id: 'stop', label: 'Stop speaking', icon: 'close', onSelect: () => { speaker.stop(); interrupt(who.current); } }]}
+      profile={{ name: cfg.name, detail: h?.brain ?? 'Connecting…', avatar: <i className="mark" />, connection: ready ? 'connected' : 'waiting' }}
+      status={{ name: `Jaeger ${cfg.title}`, connection: ready ? 'connected' : 'waiting', message: h?.brain ?? 'Connecting…', company: 'Jenkins Robotics' }}>
+      <div className={`panes ${cfg.stage ? 'with-stage' : ''}`}>
         {cfg.stage ? <section className="pane stage"><iframe ref={stage} src={cfg.stage} allow="microphone; camera; autoplay" title="Stage" /></section> : null}
         <section className="pane"><Chat name={cfg.name} chat={chat} suggestions={cfg.suggestions} mic={mic}
           onSend={send} onStop={() => { speaker.stop(); interrupt(who.current); }}
@@ -79,8 +82,8 @@ function App() {
             </div>
           ) : <iframe className="tab-page" src={cfg.tabs.find(t => t.name === tab)?.url} title={tab} />}
         </aside>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }
 

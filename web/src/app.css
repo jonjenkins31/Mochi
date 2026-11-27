@@ -6,16 +6,13 @@ body { background: var(--aether-color-bg-app); color: var(--aether-color-text); 
 button { font: inherit; color: inherit; cursor: pointer; }
 .loading { display: grid; place-items: center; height: 100%; color: var(--aether-color-text-dim); }
 
-.app { display: grid; grid-template-rows: auto 1fr; height: 100%; }
-.bar { display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 16px; background: var(--aether-color-bg-shell); border-bottom: 1px solid var(--aether-color-border-subtle); }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: var(--aether-font-weight-strong); font-size: 15px; }
-.brand i { width: 22px; height: 22px; border-radius: 7px; background: linear-gradient(135deg, var(--aether-color-accent), var(--aether-color-part)); }
-.pill { display: flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: var(--aether-radius-pill); background: var(--aether-color-bg-control); color: var(--aether-color-text-soft); font-size: 12px; }
+.mark { display: block; width: 100%; height: 100%; border-radius: 8px; background: linear-gradient(135deg, var(--aether-color-accent), var(--aether-color-part)); }   /* the brand mark (was the header's) */
+.nx-mark .mark { width: 28px; height: 28px; }
 .dot { display: inline-block; width: 8px; height: 8px; margin: 0 8px 0 10px; border-radius: 50%; background: var(--aether-color-text-faint); }
-.pill .dot { margin: 0; }
 .dot.ok { background: var(--aether-color-ok); }
 .dot.busy { background: var(--aether-color-accent); animation: pulse 1.2s infinite; }
 
+.nx-main > .panes { height: 100%; }   /* the page fills the app shell's main area (app-shell/ replaced the header) */
 .panes { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--pane-gap); padding: var(--pane-gap); min-height: 0; }
 .panes.with-stage { grid-template-columns: minmax(300px, 1fr) minmax(380px, 1.15fr) 340px; }
 .pane { min-height: 0; overflow: hidden; background: var(--aether-color-bg-panel); border: 1px solid var(--aether-color-border-subtle); border-radius: var(--aether-radius-panel); }
