@@ -571,7 +571,7 @@ def test_mind_topics_match_the_module():
     from modules import jaeger_agent as mind
 
     mind.chat_only()
-    from jaeger_agent import messages
+    from jaeger_agent.core import messages
 
     assert mind.CHAT_SAY == messages.CHAT_INPUT_TOPIC
     assert mind.CHAT_REPLY == messages.CHAT_REPLY_TOPIC
@@ -623,7 +623,7 @@ def test_chat_tab_publishes_a_turn_and_renders_the_reply(monkeypatch):
     from modules import jaeger_agent as mind
 
     mind.chat_only()
-    from jaeger_agent.messages import AgentState, ChatMessage, ChatReply
+    from jaeger_agent import AgentState, ChatMessage, ChatReply
     from interfaces.chat import ChatTab
 
     qt_app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
@@ -795,7 +795,7 @@ def test_the_character_does_not_answer_its_own_voice(monkeypatch):
     The reply is spoken, the speaker reports playing, and a transcript
     of our own words arrives while it is. It must not become a turn."""
     from jaeger_os import topics
-    from jaeger_agent.messages import ChatReply
+    from jaeger_agent import ChatReply
     from modules import jaeger_agent as mind
 
     tab, app, bus, qt_app = _voice_tab(monkeypatch)
@@ -829,7 +829,7 @@ def test_the_ears_reopen_once_the_reply_has_finished(monkeypatch):
     starts a short tail — the VAD's own hangover can still be holding
     our tail — and then real speech gets through again."""
     from jaeger_os import topics
-    from jaeger_agent.messages import ChatReply
+    from jaeger_agent import ChatReply
     from modules import jaeger_agent as mind
 
     tab, app, bus, qt_app = _voice_tab(monkeypatch)
@@ -1429,7 +1429,7 @@ def test_a_reply_that_never_speaks_says_so(monkeypatch):
     from modules import jaeger_kokoro_tts as tts
 
     mind.chat_only()
-    from jaeger_agent.messages import ChatReply
+    from jaeger_agent import ChatReply
     from interfaces.chat import ChatTab
 
     qt_app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
@@ -2698,7 +2698,7 @@ def test_one_reply_is_spoken_once_and_the_face_marker_never_is(monkeypatch):
     monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
     from PySide6 import QtCore, QtGui, QtWidgets
     from jaeger_os import InProcBus, topics
-    from jaeger_agent.messages import ChatReply
+    from jaeger_agent import ChatReply
     from interfaces.chat import ChatTab
 
     qt_app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
@@ -2804,7 +2804,7 @@ def test_the_face_follows_what_the_agent_is_doing(monkeypatch):
     """
     monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
     from jaeger_os import InProcBus, topics
-    from jaeger_agent.messages import AgentState, ChatReply
+    from jaeger_agent import AgentState, ChatReply
     from core.agent_face import AgentFace, speaks_function
     from modules import jaeger_animation as animation
 

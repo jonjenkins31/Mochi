@@ -1,5 +1,5 @@
 [Header start]
-! EVE explains her face. Fourth math character, first one with a mouth.
+! EVE explains her source-faithful CRT eyes and speech-only mouth.
 [Header end]
 
 [Resources start]
@@ -16,22 +16,22 @@ P[5]: STATE[idle] TILT[0]   OPEN[0.40] MOUTH[line]  SPACING[1.00] SIZE[1.00] GLO
 
 [Main start]
 MATH K[1] STATE[idle] D[1.4]
-SAY TXT['I am a lit panel with three things on it. Let me take them apart.']
+SAY TXT['These are my original eyes, still made from the original pixels. Let me take them apart.']
 
 MATH K[1] STATE[idle] LAYERS[halo] D[1.8]
-SAY TXT['A large circle behind everything, glowing outward. That is what makes this a screen with something behind it rather than shapes in a void.']
+SAY TXT['Each eye has its own soft blue bloom. It stops at the eye; the space between them stays black.']
 
 MATH K[1] STATE[idle] LAYERS[halo,texture] D[1.8]
-SAY TXT['A texture layer over the glass. Scanlines. Very slight, and the whole thing reads as hardware because of it.']
+SAY TXT['The dense horizontal phosphor texture comes directly from the reference. It is part of the eyes, not a stripe over the whole screen.']
 
 MATH K[1] STATE[idle] LAYERS[halo,texture,eyes] D[1.8]
-SAY TXT['The eyes. Each one is a main circle with its own inner gradient, so there is a brighter middle.']
+SAY TXT['Broad rounded cyan eyes, a brighter centre, and a deep black bridge between them. This is the original silhouette.']
 
 MATH K[1] STATE[idle] D[2.0]
 SAY TXT['And the mouth. A row of light segments, and this is the new part — nothing else in this project has one.']
 
-MATH K[1] STATE[idle] LAYERS[mouth] D[2.2]
-SAY TXT['That is the mouth on its own. Thirteen segments, each with its own height.']
+MATH K[1] STATE[idle] LAYERS[mouth] LEVEL[0.75] D[2.2]
+SAY TXT['That is the mouth on its own. Thirteen segments, lit only because I am speaking. At rest they go fully black.']
 
 MATH K[1] STATE[idle] TILT[-26] D[2.0]
 SAY TXT['Now the control that matters. This is tilt, and it is almost my entire range. Angled inward is a glare.']
@@ -46,22 +46,22 @@ MATH K[1] STATE[sad] D[2.0]
 SAY TXT['Sad tilts the other way and looks down.']
 
 MATH K[1] STATE[angry] D[2.0]
-SAY TXT['And angry is the full glare with a flat mouth.']
+SAY TXT['And angry is the full glare. The mouth still disappears when the voice stops.']
 
 MATH K[1] STATE[idle] MOUTH[o] OPEN[0.7] D[1.8]
-SAY TXT['The mouth has shapes of its own. That is an o.']
+SAY TXT['The speaking light has shapes of its own. That is an o.']
 
 MATH K[1] STATE[idle] MOUTH[wave] OPEN[0.6] D[1.8]
 SAY TXT['A wave.']
 
 MATH K[1] STATE[idle] MOUTH[smile] OPEN[0.6] LEVEL[0.85] D[2.6]
-SAY TXT['And here is the thing I like. A shape is the RESTING profile and the voice modulates it, so a smile that is talking is still a smile. It does not stop being one to speak.']
+SAY TXT['A shape describes the light while I talk, so a speaking smile is still a smile. When I stop, every segment fades all the way to black.']
 
 MATH K[1] STATE[idle] MOUTH[line] LEVEL[0.85] D[2.2]
 SAY TXT['The middle moves most, because that is where a mouth opens. If every segment pumped together I would be a graphic equaliser.']
 
 MATH K[1] STATE[idle] D[2.4]
-SAY TXT['That level is real. When the speakers are running, the mouth is reading the audio amplitude, the same signal Halo reads. I am not miming.']
+SAY TXT['That level is real. When the speakers are running, the mouth reads the audio amplitude. No audio, no visible mouth. I am not miming.']
 
 MATH K[1] STATE[scanning] D[2.4]
 SAY TXT['Scanning, with a line travelling down the glass.']

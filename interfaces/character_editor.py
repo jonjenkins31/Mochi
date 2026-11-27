@@ -405,6 +405,14 @@ class CharacterEditorTab:
         except Exception as exc:  # noqa: BLE001
             self.config_status.setText(str(exc))
             return
+        # Keep the visible picker honest when selection came from another
+        # surface (Face, Cast, Stage) or from a direct API call. Blocking
+        # avoids treating synchronization as a second user selection.
+        index = self.pack_box.findData(name)
+        if index >= 0 and self.pack_box.currentIndex() != index:
+            self.pack_box.blockSignals(True)
+            self.pack_box.setCurrentIndex(index)
+            self.pack_box.blockSignals(False)
         self.character = character
         self.manifest_path = character.root / "character.yaml"
         self._loading_text = True
@@ -428,6 +436,26 @@ class CharacterEditorTab:
             self.show_editor(2)
         if self._on_character_changed is not None:
             self._on_character_changed(character)
+
+    def follow_character(self, name: str) -> bool:
+        """Follow the app-wide selection without discarding manifest edits.
+
+        A character can be selected from several surfaces. Unsaved config
+        remains where it is; once saved or discarded, the next selection can
+        synchronize this editor normally.
+        """
+        if self.character is not None and self.character.name == name:
+            return True
+        if self._dirty:
+            current = "this character"
+            if self.character is not None:
+                current = self.character.display_name or self.character.name
+            self.config_status.setText(
+                f"Still editing {current}; save or discard before "
+                f"following {name}.")
+            return False
+        self.select_character(name)
+        return self.character is not None and self.character.name == name
 
     def show_editor(self, index: int) -> None:
         """Point the Asset Editor page at one of the three editors."""

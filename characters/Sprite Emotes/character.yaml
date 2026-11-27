@@ -13,12 +13,12 @@ schema: character/v1
 
 character: emotes
 name: "Emotes"
-version: 0.1.0
+version: 0.4.0
 author: "Jenkins Robotics"
 license: "Apache-2.0"
 description: >-
-  Nine pixel-art emotions in two mouth states. The demo character
-  shipped with JaegerAnimation, so a bare install has a face.
+  Nine enlarged square LED-matrix emotions in two mouth states, plus eight
+  authored six-frame strips that animate neutral idle into each other emotion.
 
 # ── kind ─────────────────────────────────────────────────────────
 # HOW this character is drawn — the ownership axis, same spirit as a
@@ -31,11 +31,67 @@ kind: sprite_sheet
 
 assets:
   primary:
-    file: assets/emotes.png
+    file: assets/emotes-square-cropped.png
     type: sprite_sheet
     adapter: sprite
     properties: assets/emotes.props.yaml
     layout: grid
+  transition_love:
+    file: assets/emotes-transition-love.png
+    type: sprite_sheet
+    adapter: sprite
+    properties: assets/emote-transition.props.yaml
+    layout: grid
+  transition_shocked:
+    file: assets/emotes-transition-shocked.png
+    type: sprite_sheet
+    adapter: sprite
+    properties: assets/emote-transition.props.yaml
+    layout: grid
+  transition_angry:
+    file: assets/emotes-transition-angry.png
+    type: sprite_sheet
+    adapter: sprite
+    properties: assets/emote-transition.props.yaml
+    layout: grid
+  transition_nervous:
+    file: assets/emotes-transition-nervous.png
+    type: sprite_sheet
+    adapter: sprite
+    properties: assets/emote-transition.props.yaml
+    layout: grid
+  transition_frustrated:
+    file: assets/emotes-transition-frustrated.png
+    type: sprite_sheet
+    adapter: sprite
+    properties: assets/emote-transition.props.yaml
+    layout: grid
+  transition_crying:
+    file: assets/emotes-transition-crying.png
+    type: sprite_sheet
+    adapter: sprite
+    properties: assets/emote-transition.props.yaml
+    layout: grid
+  transition_happy:
+    file: assets/emotes-transition-happy.png
+    type: sprite_sheet
+    adapter: sprite
+    properties: assets/emote-transition.props.yaml
+    layout: grid
+  transition_unamused:
+    file: assets/emotes-transition-unamused.png
+    type: sprite_sheet
+    adapter: sprite
+    properties: assets/emote-transition.props.yaml
+    layout: grid
+  square_fill_v1:
+    file: assets/emotes-square.png
+    type: source_image
+    adapter: image
+  circular_reference:
+    file: assets/emotes.png
+    type: source_image
+    adapter: image
   legacy_source:
     file: assets/random_emotes.bmp
     type: source_image
@@ -46,12 +102,13 @@ default_asset: primary
 motion_scripts:
   root: mscripts
   default: mscripts/talking.mscript
+  transition_showcase: mscripts/transition_showcase.mscript
 
 # ── render ───────────────────────────────────────────────────────
 # Everything the engine needs to turn this character into frames.
 render:
   adapter: sprite
-  asset: assets/emotes.png
+  asset: assets/emotes-square-cropped.png
   grid: [9, 2]          # cols, rows — cells are row-major
   cell_size: [128, 128]
   ideal_size: [128, 128]
@@ -79,9 +136,7 @@ expressions:
   neutral: {column: 8}
 
 # ── mouth states ─────────────────────────────────────────────────
-# The row axis. Alternating between these on a fixed expression is a
-# mouth flap — which is what makes this a talking face rather than 18
-# unrelated pictures.
+# The row axis. Alternating between these on a fixed expression is a mouth flap.
 mouth_states:
   open: 0        # speaking
   closed: 1      # resting
@@ -91,10 +146,31 @@ default_expression: neutral
 default_mouth: closed
 
 # ── provenance ───────────────────────────────────────────────────
-# Derived from Mochi's assets/bmps/random_emotes.bmp (a 1280x456
-# screenshot of two 3x3 grids plus UI chrome). Rebuild the atlas with:
-#   python dev/tools/build_emotes_atlas.py
-source: "assets/random_emotes.bmp"
+# Crop-expanded from the circular emotes.png reference for Mochi's square LED
+# matrix. Eight independent 6x1 strips provide authored neutral-idle transition
+# keyframes. Rebuild the snapshot and all transition strips with:
+#   python dev/tools/build_square_emotes_atlas.py
+source: "assets/emotes.png"
+
+animation_sets:
+  snapshot:
+    asset: assets/emotes-square-cropped.png
+    progress_from_idle: 1.0
+  idle_to_expression:
+    from: neutral_closed
+    grid: [6, 1]
+    cell_size: [128, 128]
+    frame_duration_ms: 70
+    frames: [idle, anticipation, eyes_set, motion_begins, nearly_there, target]
+    transitions:
+      love: assets/emotes-transition-love.png
+      shocked: assets/emotes-transition-shocked.png
+      angry: assets/emotes-transition-angry.png
+      nervous: assets/emotes-transition-nervous.png
+      frustrated: assets/emotes-transition-frustrated.png
+      crying: assets/emotes-transition-crying.png
+      happy: assets/emotes-transition-happy.png
+      unamused: assets/emotes-transition-unamused.png
 
 # ── the speaking half ─────────────────────────────────────────
 # Read by core/persona.py and composed into the mind's system

@@ -1,7 +1,6 @@
 [Header start]
-! EVE, awake. Eyes level, mouth resting, an occasional blink and a
-! glance. The mouth still moves if anything is being said, because it
-! is reading the voice and not this script.
+! EVE, awake. The original CRT eyes stay level with an occasional blink
+! and glance. The mouth is completely dark unless voice amplitude lights it.
 [Header end]
 
 [Resources start]

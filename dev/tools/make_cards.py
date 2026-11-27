@@ -2,11 +2,11 @@
 
     ./venv/bin/python dev/tools/make_cards.py [--force] [pack …]
 
-WHY THIS EXISTS. Five of Mochi's packs — bitmap man, Eric, Deborahbot
-5000, both Daft Punks — contain no image file at all. Their faces are
-JSON bitmap and sprite data that only the animation engine knows how to
-turn into pixels. So the Cast tab drew them as empty tiles, and a
-roster where half the entries are blank is worse than no roster.
+WHY THIS EXISTS. Some of Mochi's packs — bitmap man and both Daft Punks,
+for example — contain no ordinary preview image. Their faces are JSON
+bitmap and sprite data that only the animation engine knows how to turn
+into pixels. So the Cast tab drew them as empty tiles, and a roster where
+half the entries are blank is worse than no roster.
 
 The fix is not for a TAB to learn to decode bitmaps. It is to ask the
 engine, once, offline, and leave the answer in the pack as `card.png` —

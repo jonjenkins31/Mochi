@@ -1,3 +1,29 @@
+**Run Mochi:** `./run.sh` opens Mochi in its own window: the face on the stage, a chat beside it, and the agent with its voice and hearing. The first run sets up the venv. `./run.sh --help` lists the options (`--browser`, `--no-window`, `--mute`, `--no-mic`).
+
+> **Audiovisual pack 0.3.0:** all ten Mochi performances now include sound, with
+> independent effects mute/volume and speech ducking. See [performance audio](dev/docs/PERFORMANCE_AUDIO.md).
+
+> **Release candidate 5.3.0-rc.4 (macOS Apple Silicon):** a relocatable app now
+> bundles the Rust host, React UI, Mochi avatar 0.2.1 and Python companion runtime.
+> It passed relocated launch, animation, agent-tool and Kokoro playback checks.
+> Setup & diagnostics now supports selecting an existing local GGUF model.
+> Model caches are still required; signing, clean-install onboarding and release
+> qualification remain. See [release status and build instructions](dev/docs/RELEASE_READINESS.md)
+> and the [final testing checklist](dev/docs/FINAL_TESTING.md).
+
+> **Rust desktop host:** React + Tauri now runs the Mochi companion through private local process pipes. Build the local macOS app with `venv/bin/python dev/tools/build_rust_desktop.py`. See [architecture, verification and deployment limits](dev/docs/RUST_DESKTOP.md). The Qt launcher remains available.
+
+> **Standalone companion:** Mochi now runs JaegerAgent with an in-process local
+> model, Kokoro voice, Whisper hearing, persistent memory/workspace, tool approvals
+> and Mochi avatar pack 0.2.1 with all ten expressive clips.
+> See [companion launch, capabilities and verified limits](dev/docs/COMPANION.md).
+
+> **Desktop UI update:** the default Mochi avatar window now uses React/TypeScript
+> inside a native desktop window. Build with `cd desktop-ui && npm ci && npm run build`,
+> then run `venv/bin/python main.py` from this repository. Python still owns the
+> agent and audio services. Use `main.py avatar-qt` for the previous interface.
+> See [integration and build details](dev/docs/AVATAR_INTEGRATION.md).
+
 # Mochi
 
 A virtual character you can run.
@@ -5,6 +31,10 @@ A virtual character you can run.
 > **Jaeger ecosystem identity**
 > ID: `org.jenkinsrobotics.app.mochi` · Type: **application** ·
 > Role: virtual-character workspace and module host
+
+The default application is now the single-avatar 3D Mochi integration described
+[below](#single-avatar-integration-november-2026). The following media-player
+architecture remains available with `python main.py jaeger`.
 
 Mochi v5 is a **JaegerOS workspace**. It owns no engine code: the face
 is rendered by whichever module fills the `animation` slot, and
@@ -26,8 +56,8 @@ source venv/bin/activate
 python3 main.py                             # the player
 python3 main.py sim                         # no audio hardware
 python3 main.py --nodes                     # what runs, and from where
-python3 main.py --asset ~/clip.gif          # play any file
-python3 main.py --character my-pack         # a specific pack
+python3 main.py jaeger --asset ~/clip.gif          # play any file
+python3 main.py jaeger --character my-pack         # a specific pack
 ```
 
 ## Bringup variants
@@ -224,3 +254,16 @@ and `--nodes` name the package that fills it:
 That package name is an install hint. Runtime module discovery still selects
 the installed provider for the slot, while the Interface's Modules tab shows
 the exact provider import that was selected.
+
+## Single-avatar integration (November 2026)
+
+`python main.py` now starts the live 3D Mochi surface from a self-contained
+Jaeger Avatar bundle. It includes only Mochi, with expressions, eye reactions,
+gaze and speech-envelope control; the existing agent and Kokoro remain separate.
+`python main.py avatar-sim` exercises the face without an agent or audio devices.
+Use `python main.py jaeger` for the previous multi-character editor/player.
+The old `characters/` directory is preserved but is not loaded by the new surface.
+
+The default native avatar uses JaegerAgent's public factory with local LM Studio.
+See [integration and control contract](dev/docs/AVATAR_INTEGRATION.md) for setup,
+versioned messages, bundle updates, tests and desktop-versus-hardware boundaries.

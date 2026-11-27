@@ -1,8 +1,13 @@
 """The mind — how Mochi uses the agent module.
 
     slot: mind               jaeger-agent fills it today
-    consumes  /act/chat
-    produces  /sense/chat, /sense/agent_state
+    consumes  /act/chat, /sense/mic/pcm (in avatar.toml: sound in)
+    produces  /sense/chat, /sense/agent_state, /act/speaker/pcm (sound out)
+
+In avatar.toml the mind is `modules.companion_runtime.VoiceMind`: the
+agent's voice loop, fed the microphone by audio_io and answering with
+sound for audio_io to play. The agent takes its hearing and voice from
+the stt and tts slot modules itself; this app relays nothing between them.
 
 OPTIONAL, like the voice and the ears. A character that cannot hold a
 conversation is still a character — that is exactly what v5.2 was — so
@@ -188,7 +193,7 @@ def ask(bus: Any, text: str, *, session: str = "mochi") -> bool:
     text = (text or "").strip()
     if not text or not available():
         return False
-    from jaeger_agent.messages import ChatMessage
+    from jaeger_agent import ChatMessage
 
     bus.publish(ChatMessage(text=text, source="mochi", session=session))
     return True

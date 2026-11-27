@@ -51,7 +51,7 @@ KOKORO_LANG = "a"
 # Whisper often mishears "jaeger" — covering common phonetic transcriptions
 # so any of yeager/yager/jager/jaeger triggers the wake.
 _WAKE_PREFIXES = ("ok", "okay", "hey")
-_ASSISTANT_NAMES = ("jaeger", "yeager", "yager", "jager")
+_ASSISTANT_NAMES = ("jaeger", "yeager", "yager", "jager", "mochi")
 WAKE_PHRASES = tuple(f"{p} {n}" for p in _WAKE_PREFIXES for n in _ASSISTANT_NAMES)
 WAKE_MATCH_THRESHOLD = 0.78
 FOLLOWUP_WINDOW_S = 10.0      # listen this long after a reply, no wake needed

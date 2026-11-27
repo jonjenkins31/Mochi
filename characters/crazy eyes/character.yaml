@@ -2,15 +2,14 @@ schema: character/v1
 
 character: crazy_eyes
 name: "Crazy Eyes"
-version: 0.2.0
+version: 0.3.0
 author: "Unknown"
 license: "Unspecified"
-description: "A pair of robotic eyes with nothing behind them but voltage — a rig, not a picture."
+description: "The original nested cyan rings and crosshair irises, rigged to look, blink, and move."
 
-# Was `image` pointing at crazy-eyes.webp. It is a RIG now: eyes.py
-# draws every ring from maths, so the eyes can look around. The original
-# art stays in assets/ as the reference the layer radii were measured
-# against — it is what this has to keep looking like.
+# The neutral pose uses crazy-eyes.webp directly. Moving poses rebuild its
+# measured rings and cross/iris overlay so the eyes can remain the same
+# character while looking around.
 kind: procedural
 
 render:

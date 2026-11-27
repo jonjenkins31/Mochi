@@ -1,0 +1,8 @@
+{
+  "schema": "avatar-install/v1",
+  "avatar": "mochi",
+  "pack_version": "0.3.3",
+  "runtime_version": "0.3.3",
+  "directory": "vendor/avatar-mochi-0.3.3",
+  "checksums_sha256": "57fcd247399264094879b670c213bb9ff43aed405bea7b0f3cdc34a1d9a5d37c"
+}

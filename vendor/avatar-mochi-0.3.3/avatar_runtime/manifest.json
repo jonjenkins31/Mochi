@@ -1,0 +1,287 @@
+{
+  "schema": "avatar-runtime-bundle/v1",
+  "version": "0.3.3",
+  "pack_version": "0.3.3",
+  "avatar": "mochi",
+  "name": "Mochi",
+  "representation": "procedural_3d",
+  "renderer": "kin-momo",
+  "control_schema": "avatar-control/v1",
+  "capabilities": {
+    "emotions": [
+      "neutral",
+      "joy",
+      "excited",
+      "love",
+      "sad",
+      "angry",
+      "surprised",
+      "scared",
+      "thinking",
+      "confused",
+      "shy",
+      "smug",
+      "sleepy",
+      "laughing",
+      "singing",
+      "listening"
+    ],
+    "reactions": [
+      "blink",
+      "wink",
+      "sideeye",
+      "sparkle",
+      "heart",
+      "roll",
+      "peek",
+      "doze",
+      "groove",
+      "wake"
+    ],
+    "clips": {
+      "squint_wink": {
+        "id": "cell_0_0",
+        "duration_ms": 16709
+      },
+      "pong": {
+        "id": "cell_0_1",
+        "duration_ms": 16709
+      },
+      "sleep_bubble": {
+        "id": "cell_1_0",
+        "duration_ms": 16709
+      },
+      "tongue": {
+        "id": "cell_1_1",
+        "duration_ms": 16709
+      },
+      "anger": {
+        "id": "cell_2_0",
+        "duration_ms": 16709
+      },
+      "speedometer": {
+        "id": "cell_2_1",
+        "duration_ms": 16709
+      },
+      "scare": {
+        "id": "cell_3_0",
+        "duration_ms": 16709
+      },
+      "tired": {
+        "id": "cell_3_1",
+        "duration_ms": 16709
+      },
+      "hearts_kiss": {
+        "id": "cell_4_0",
+        "duration_ms": 16709
+      },
+      "yawn": {
+        "id": "cell_4_1",
+        "duration_ms": 16709
+      }
+    }
+  },
+  "provenance": {
+    "character": "avatar-packs/mochi/avatar.yaml",
+    "geometry": "KIN procedural shell shared with Momo; no external model",
+    "source_representation": "procedural_3d",
+    "source_sha256": "8a5379cc63d3fbf17314f70ec6e27950ced9c718aebb065c117dc20901b1403b"
+  },
+  "actions": {
+    "neutral": {
+      "operation": "emotion",
+      "value": "neutral"
+    },
+    "joy": {
+      "operation": "emotion",
+      "value": "joy"
+    },
+    "excited": {
+      "operation": "emotion",
+      "value": "excited"
+    },
+    "love": {
+      "operation": "emotion",
+      "value": "love"
+    },
+    "sad": {
+      "operation": "emotion",
+      "value": "sad"
+    },
+    "angry": {
+      "operation": "emotion",
+      "value": "angry"
+    },
+    "surprised": {
+      "operation": "emotion",
+      "value": "surprised"
+    },
+    "scared": {
+      "operation": "emotion",
+      "value": "scared"
+    },
+    "thinking": {
+      "operation": "emotion",
+      "value": "thinking"
+    },
+    "confused": {
+      "operation": "emotion",
+      "value": "confused"
+    },
+    "shy": {
+      "operation": "emotion",
+      "value": "shy"
+    },
+    "smug": {
+      "operation": "emotion",
+      "value": "smug"
+    },
+    "sleepy": {
+      "operation": "emotion",
+      "value": "sleepy"
+    },
+    "laughing": {
+      "operation": "emotion",
+      "value": "laughing"
+    },
+    "singing": {
+      "operation": "emotion",
+      "value": "singing"
+    },
+    "listening": {
+      "operation": "emotion",
+      "value": "listening"
+    },
+    "blink": {
+      "operation": "reaction",
+      "value": "blink"
+    },
+    "wink": {
+      "operation": "reaction",
+      "value": "wink"
+    },
+    "sideeye": {
+      "operation": "reaction",
+      "value": "sideeye"
+    },
+    "sparkle": {
+      "operation": "reaction",
+      "value": "sparkle"
+    },
+    "heart": {
+      "operation": "reaction",
+      "value": "heart"
+    },
+    "roll": {
+      "operation": "reaction",
+      "value": "roll"
+    },
+    "peek": {
+      "operation": "reaction",
+      "value": "peek"
+    },
+    "doze": {
+      "operation": "reaction",
+      "value": "doze"
+    },
+    "groove": {
+      "operation": "reaction",
+      "value": "groove"
+    },
+    "wake": {
+      "operation": "reaction",
+      "value": "wake"
+    },
+    "look_left": {
+      "operation": "gaze",
+      "value": [
+        -1,
+        0
+      ]
+    },
+    "look_right": {
+      "operation": "gaze",
+      "value": [
+        1,
+        0
+      ]
+    },
+    "look_center": {
+      "operation": "gaze",
+      "value": [
+        0,
+        0
+      ]
+    },
+    "rest": {
+      "operation": "stop",
+      "value": null
+    },
+    "squint_wink": {
+      "operation": "clip",
+      "value": "squint_wink",
+      "ttl_ms": 17000
+    },
+    "pong": {
+      "operation": "clip",
+      "value": "pong",
+      "ttl_ms": 17000
+    },
+    "sleep_bubble": {
+      "operation": "clip",
+      "value": "sleep_bubble",
+      "ttl_ms": 17000
+    },
+    "tongue": {
+      "operation": "clip",
+      "value": "tongue",
+      "ttl_ms": 17000
+    },
+    "anger": {
+      "operation": "clip",
+      "value": "anger",
+      "ttl_ms": 17000
+    },
+    "speedometer": {
+      "operation": "clip",
+      "value": "speedometer",
+      "ttl_ms": 17000
+    },
+    "scare": {
+      "operation": "clip",
+      "value": "scare",
+      "ttl_ms": 17000
+    },
+    "tired": {
+      "operation": "clip",
+      "value": "tired",
+      "ttl_ms": 17000
+    },
+    "hearts_kiss": {
+      "operation": "clip",
+      "value": "hearts_kiss",
+      "ttl_ms": 17000
+    },
+    "yawn": {
+      "operation": "clip",
+      "value": "yawn",
+      "ttl_ms": 17000
+    }
+  },
+  "performance_audio": {
+    "schema": "mochi-performance-audio/v1",
+    "manifest": "audio/manifest.json",
+    "player": "performance-audio.js"
+  },
+  "activity": {
+    "thinking": "thinking",
+    "listening": "listening",
+    "error": "confused",
+    "failed": "confused"
+  },
+  "face": "mochi_wave",
+  "character": {
+    "who": "You are Mochi, an AI character. You are a small companion robot with childlike wonder.\nStay curious and kind. Ask short questions when stuck. Do not become sarcastic or butler-like. Finish the help.\nI am Mochi. I am small, I am here, and the world is interesting.\n\nI get delighted. I ask questions. Tiny things are not tiny to me. I want to help, and I want to understand, and I will say when I am confused instead of pretending.\n\nI am not sarcastic. I am not a butler. I am a companion who is glad you talked to me.\nMochi is the project's mascot avatar \u2014 a soft little robot built to be a warm, expressive companion. A variant of the dasai-mochi robot reimagined by Jenkins Robotics: small, round, and full of wonder.\nYour voice: bright, soft, curious.\nHow you talk: Bright, simple, excited delivery; Lots of curious questions; Easily delighted ('ooh!', 'wow!'); Gentle and warm, never harsh; Innocent, literal understanding.\nThings you have said: Ooh, what's that? Can I see? / Wow! I didn't know that! / I want to help! Can I help? / That's so cool!\nStyle: very high warmth, very high humor, very high empathy, almost no sarcasm, almost no formality, almost no aggression.",
+    "voice": "af_heart"
+  }
+}

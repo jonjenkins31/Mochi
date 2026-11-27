@@ -2,11 +2,12 @@ schema: character/v1
 
 character: deborahbot
 name: "Deborahbot 5000"
-version: 0.1.0
+version: 0.2.0
 author: "Jenkins Robotics"
 license: "Unspecified"
 description: >-
-  One of a matched pair. The one that does not try at all.
+  Deborahbot's nearly blank black display and colour-changing corner light,
+  with her elaborate fixed red childlike drawing when a face is required.
 
 kind: clip_set
 
@@ -14,7 +15,7 @@ assets:
   faces:
     root: assets/faces
     type: clip_set
-    adapter: bitmap
+    adapter: image
 
 default_asset: faces
 
@@ -23,27 +24,41 @@ motion_scripts:
   default: mscripts/idle.mscript
 
 render:
-  adapter: bitmap
-  asset: assets/faces/neutral.json
+  adapter: image
+  asset: assets/faces/neutral.png
+  framing: fit
+  scaling: smooth
 
 expressions:
   neutral:
-    clips: assets/faces/neutral.json
+    clips: assets/faces/neutral.png
+    loop: false
+  red:
+    clips: assets/faces/red.png
+    loop: false
+  blue:
+    clips: assets/faces/blue.png
+    loop: false
+  green:
+    clips: assets/faces/green.png
+    loop: false
+  drawn:
+    clips: assets/faces/drawn.png
     loop: false
   happy:
-    clips: assets/faces/happy.json
+    clips: assets/faces/drawn.png
     loop: false
   closed:
-    clips: assets/faces/closed.json
+    clips: assets/faces/off.png
     loop: false
   look_up:
-    clips: assets/faces/look_up.json
+    clips: assets/faces/blue.png
     loop: false
   look_down:
-    clips: assets/faces/look_down.json
+    clips: assets/faces/green.png
     loop: false
   sad:
-    clips: assets/faces/sad.json
+    clips: assets/faces/drawn.png
     loop: false
 default_expression: neutral
 default_mouth: ""

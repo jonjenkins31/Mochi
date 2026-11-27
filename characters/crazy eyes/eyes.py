@@ -1,8 +1,10 @@
-"""Crazy Eyes — one rigged eye, built twice.
+"""Crazy Eyes — the original ring-and-crosshair design, rigged twice.
 
-Was a still image. It is a RIG now: a stack of rings and circles that
-each turn at their own rate, and controls that aim the whole thing.
-Nothing here is a picture.
+The neutral face comes directly from ``assets/crazy-eyes.webp``. That is
+important: the design is mostly nested luminous RINGS divided by a dark
+cross/iris overlay. It is not a pair of gears. Animated poses rebuild the
+same radial stack so it can look, blink and move without replacing those
+rings with rows of teeth.
 
 ONE EYE CLASS, TWO EYES. `Eye` knows how to draw exactly one; the scene
 holds two of them and hands each a centre. They are identical by
@@ -11,7 +13,7 @@ blink together" free and "the left one lags" possible later.
 
 THE STACK IS DATA, not code. Every ring below is a row in `LAYERS`:
 
-    kind      disc | ring | ticks | cross | brackets | glow
+    kind      disc | ring | cross_cut | cross | glow
     at        where, as a fraction of the socket radius
     width     how thick, same units
     value     how bright, 0..1
@@ -25,9 +27,9 @@ ring sits at 0.70 of the socket, its dark gap at 0.40, its core is a
 donut peaking at 0.20 — so this reads as the same character rather than
 a new one.
 
-LAYERS ARE THE ANIMATION. Nothing is keyframed. The bezel turns one
-way, the reticle the other, the iris faster than both, so the picture
-never repeats and no clip had to be authored.
+LAYERS ARE THE ANIMATION. Nothing is keyframed. The nested rings carry
+parallax while the cross/iris overlay turns above them, so motion remains
+visible without manufacturing gear teeth that are absent from the design.
 
 THE RIG IS THE PARALLAX. `gaze` aims the eye and the layers do NOT move
 together — the pupil travels furthest, the iris less, the bezel barely,
@@ -60,9 +62,12 @@ with zero.
 from __future__ import annotations
 
 import math
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 import numpy as np
+from PIL import Image
 
 try:
     from plugin_core.mochi_animations import Animation
@@ -80,6 +85,31 @@ except ImportError:  # rendered outside the node — dev/tools/make_cards.py
 
 TAU = math.pi * 2
 
+REFERENCE_W, REFERENCE_H = 480, 268
+
+
+def _load_reference() -> np.ndarray:
+    path = Path(__file__).resolve().parent / "assets" / "crazy-eyes.webp"
+    return np.asarray(Image.open(path).convert("RGB"), dtype=np.float32)
+
+
+_REFERENCE = _load_reference()
+
+
+@lru_cache(maxsize=8)
+def _reference_canvas(width: int, height: int) -> np.ndarray:
+    """Contain the authored face without stretching its circles."""
+    scale = min(width / REFERENCE_W, height / REFERENCE_H)
+    draw_w = max(1, round(REFERENCE_W * scale))
+    draw_h = max(1, round(REFERENCE_H * scale))
+    resized = Image.fromarray(_REFERENCE.astype(np.uint8)).resize(
+        (draw_w, draw_h), Image.Resampling.LANCZOS)
+    canvas = np.zeros((height, width, 3), dtype=np.float32)
+    x0, y0 = (width - draw_w) // 2, (height - draw_h) // 2
+    canvas[y0:y0 + draw_h, x0:x0 + draw_w] = np.asarray(
+        resized, dtype=np.float32)
+    return canvas
+
 #: Measured off the original artwork: two eyes 139px apart in a 480-wide
 #: frame, each about 40px of socket. Fractions, so the rig survives any
 #: canvas size.
@@ -92,39 +122,40 @@ RADIUS = 40 / 268
 LAYERS: tuple[dict, ...] = (
     # the glow. Fills between the rings, which is most of why the
     # original looks lit rather than drawn.
-    {"name": "halo",    "kind": "glow", "at": 1.05, "value": 0.10,
+    {"name": "halo",    "kind": "glow", "at": 1.12, "value": 0.08,
      "rate": 0.0, "follow": 0.0, "falloff": 2.4},
-    {"name": "bloom",   "kind": "glow", "at": 0.62, "value": 0.42,
+    {"name": "bloom",   "kind": "glow", "at": 0.72, "value": 0.34,
      "rate": 0.0, "follow": 0.30, "falloff": 1.5},
 
-    # bezel — the outer assembly. Brightest thing in the eye at 0.70.
-    {"name": "rim",     "kind": "ring", "at": 0.90, "width": 0.05,
-     "value": 0.38, "rate": 0.0, "follow": 0.10},
-    {"name": "teeth",   "kind": "ticks", "at": 0.80, "width": 0.055,
-     "value": 0.48, "rate": 0.055, "follow": 0.10, "count": 24, "duty": 0.40},
-    {"name": "bezel",   "kind": "ring", "at": 0.70, "width": 0.085,
+    # bezel — several continuous circular tracks, like the reference.
+    {"name": "rim",     "kind": "ring", "at": 1.00, "width": 0.035,
+     "value": 0.30, "rate": 0.0, "follow": 0.08},
+    {"name": "track",   "kind": "ring", "at": 0.90, "width": 0.045,
+     "value": 0.42, "rate": 0.0, "follow": 0.10},
+    {"name": "bezel",   "kind": "ring", "at": 0.73, "width": 0.075,
      "value": 1.00, "rate": 0.0, "follow": 0.10},
 
-    # reticle — the overlay, turning the other way.
-    {"name": "cross",   "kind": "cross", "at": 1.00, "width": 0.022,
-     "value": 0.45, "rate": -0.031, "follow": 0.34, "gap": 0.34},
-    {"name": "corners", "kind": "brackets", "at": 0.50, "width": 0.03,
-     "value": 0.55, "rate": -0.031, "follow": 0.34},
-
-    # iris — the fastest layer, and the one carrying the segments.
-    {"name": "iris",    "kind": "ticks", "at": 0.60, "width": 0.07,
-     "value": 0.55, "rate": 0.14, "follow": 0.55, "count": 12, "duty": 0.30},
-    {"name": "limbus",  "kind": "ring", "at": 0.52, "width": 0.028,
+    # iris — nested rings, not a cog inside a larger cog.
+    {"name": "iris",    "kind": "ring", "at": 0.58, "width": 0.085,
+     "value": 0.52, "rate": 0.0, "follow": 0.55},
+    {"name": "limbus",  "kind": "ring", "at": 0.46, "width": 0.030,
      "value": 0.40, "rate": 0.0, "follow": 0.55},
 
     # pupil — a DONUT. The original's centre is darker than the ring
     # around it, which is what makes it an aperture and not a dot.
-    {"name": "halo_in", "kind": "ring", "at": 0.30, "width": 0.035,
+    {"name": "halo_in", "kind": "ring", "at": 0.32, "width": 0.035,
      "value": 0.62, "rate": 0.0, "follow": 0.95, "dilates": True},
-    {"name": "iris_in", "kind": "ring", "at": 0.20, "width": 0.070,
+    {"name": "iris_in", "kind": "ring", "at": 0.21, "width": 0.060,
      "value": 1.00, "rate": 0.0, "follow": 0.95, "dilates": True},
     {"name": "pupil",   "kind": "disc", "at": 0.13, "value": 0.14,
      "rate": 0.0, "follow": 0.95, "dilates": True},
+
+    # The identifying overlay: a dark four-axis division with a fine cyan
+    # edge. It is painted last so it cuts THROUGH the circular tracks.
+    {"name": "cross_cut", "kind": "cross_cut", "at": 1.06, "width": 0.055,
+     "value": 0.82, "rate": -0.031, "follow": 0.28, "gap": 0.18},
+    {"name": "cross",   "kind": "cross", "at": 1.04, "width": 0.014,
+     "value": 0.48, "rate": -0.031, "follow": 0.28, "gap": 0.22},
 )
 
 #: Named looks. A preset is only token defaults, so everything in one
@@ -315,9 +346,8 @@ class Eye:
         dx = np.broadcast_to(xs[None, :], view.shape)
         dy = np.broadcast_to(ys[:, None], view.shape)
 
-        # The eye's own roll turns its local frame, so every layer's
-        # ticks, brackets and crosshair come with it — a roll that only
-        # spun the reticle would be the overlay sliding off the eye.
+        # The eye's own roll turns its local frame, so every ring and the
+        # crosshair come with it — otherwise the overlay slides off the eye.
         roll = self.roll + extra_roll
         if roll:
             turn = math.radians(roll)
@@ -359,9 +389,8 @@ class Eye:
 
     @staticmethod
     def _paint(view, layer, ox, oy, r, at, width, phase) -> None:
-        """One row of the stack. Every kind reduces to `maximum` against
-        the buffer, so layers can never darken each other — only the lid
-        does that, and it does it last."""
+        """One row of the stack. Lit geometry uses `maximum`; the source-
+        faithful cross cut and the eyelid are the deliberate dark overlays."""
         kind = layer["kind"]
         value = layer.get("value", 1.0)
         if value <= 0.004:
@@ -377,8 +406,8 @@ class Eye:
             np.maximum(view, np.clip((width - np.abs(r - at)) / soft, 0, 1)
                        * value, out=view)
         elif kind == "ticks":
-            # A smooth ring turning looks like a ring. Teeth are what
-            # make rotation visible at all.
+            # Optional segmented-ring primitive for authored variants. The
+            # default Crazy Eyes stack deliberately does not use it.
             theta = np.arctan2(oy, ox) % TAU
             wrapped = (theta * layer.get("count", 12) / TAU
                        + phase * layer.get("count", 12)) % 1.0
@@ -386,16 +415,21 @@ class Eye:
             on = np.clip((duty - np.abs(wrapped - 0.5) * 2 + 0.5) * 4, 0, 1)
             band = np.clip((width - np.abs(r - at)) / soft, 0, 1)
             np.maximum(view, band * on * value, out=view)
-        elif kind == "cross":
+        elif kind in ("cross", "cross_cut"):
             turn = phase * TAU
             c, s = math.cos(turn), math.sin(turn)
             u, v = ox * c + oy * s, -ox * s + oy * c
             gap = at * layer.get("gap", 0.3)
+            combined = np.zeros_like(view)
             for along, across in ((u, v), (v, u)):
                 bar = np.clip((width - np.abs(across)) / max(0.75, width), 0, 1)
                 span = np.clip((at - np.abs(along)) / 2.0, 0, 1)
                 hole = np.clip((np.abs(along) - gap) / 2.0, 0, 1)
-                np.maximum(view, bar * span * hole * value, out=view)
+                np.maximum(combined, bar * span * hole, out=combined)
+            if kind == "cross_cut":
+                view *= 1.0 - combined * value
+            else:
+                np.maximum(view, combined * value, out=view)
         elif kind == "brackets":
             theta = (np.arctan2(oy, ox) - phase * TAU) % TAU
             quarter = (theta % (TAU / 4)) / (TAU / 4)
@@ -523,6 +557,28 @@ class Eyes(Animation):
         height, width = frame_rgb.shape[0], frame_rgb.shape[1]
         frame_rgb[:, :] = self.background
         clock = t * self.speed
+
+        reference_pose = (
+            self.state == "idle" and self.pan == (0.0, 0.0)
+            and abs(self.tilt) < 1e-6 and abs(self.scale - 1.0) < 1e-6
+            and abs(self.spacing - 1.0) < 1e-6 and abs(self.wobble) < 1e-6
+            and abs(self.converge) < 1e-6 and abs(self.brightness - 1.0) < 1e-6
+            and abs(self.bloom - 0.30) < 1e-6
+            and self.color == (81, 218, 248) and self.background == (0, 0, 0)
+            and all(eye.offset == (0.0, 0.0) and abs(eye.roll) < 1e-6
+                    and abs(eye.scale - 1.0) < 1e-6
+                    and eye.gaze == (0.0, 0.0) and abs(eye.blink) < 1e-6
+                    and abs(eye.dilate - 1.0) < 1e-6
+                    and abs(eye.spin - 1.0) < 1e-6 and abs(eye.sweep) < 1e-6
+                    and not eye.overrides and not eye.only for eye in self.eyes)
+        )
+        if reference_pose:
+            # Pixel-authentic at t=0, then only a restrained electrical
+            # breathing. The character remains alive without rotating teeth.
+            pulse = 1.0 + 0.018 * math.sin(clock * 1.9)
+            frame_rgb[:, :] = np.clip(
+                _reference_canvas(width, height) * pulse, 0, 255).astype(np.uint8)
+            return
 
         radius = max(3.0, min(width * SPACING * 0.62,
                               height * RADIUS) * max(0.05, self.scale))

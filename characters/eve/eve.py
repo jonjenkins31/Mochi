@@ -1,18 +1,15 @@
-"""EVE — a lit visor: two rigged eyes and a mouth made of light.
+"""EVE — the original CRT eyes, made expressive without redrawing them.
 
 Fourth math character, and the first with a MOUTH. That is the whole
 reason it exists: Orbs, HAL and Halo all say things without anything
 moving that could be called speech, and a face that talks needs a part
 that talks.
 
-THE STACK, as asked for:
-
-    panel     the dark glass the whole face sits in
-    halo      a LARGER circle behind everything, a glowing gradient
-    texture   a scanline layer over the glass, so it reads as a screen
-              and not as shapes floating in a void
-    eye x2    a main circle with its own inner gradient
-    mouth     a bar of light segments — the new rig
+The source art in ``assets/eve.png`` is the eye material. Keeping that
+material is important: the broad rounded shape, cyan centre, blue falloff
+and tightly packed horizontal phosphor lines are EVE's design, not effects
+to approximate with a couple of ellipses. Motion transforms those two
+eyes; it never substitutes a new drawing for them.
 
 TWO RIGS, NOT ONE.
 
@@ -26,9 +23,9 @@ TWO RIGS, NOT ONE.
     is running it is reading `amplitude_param`, the same live signal
     Halo's ring reads, so the mouth moves because sound is happening.
 
-    Shapes underneath it: line, smile, frown, o, wave. A shape sets the
-    RESTING profile and the level modulates it, so `smile` while
-    speaking is a smile that talks rather than a smile that stops.
+    Shapes underneath it: line, smile, frown, o, wave. They describe
+    how speech is illuminated, but there is NO resting light. At zero
+    voice level the mouth is black and visually absent.
 
 CONTROLS:
 
@@ -37,19 +34,22 @@ CONTROLS:
     TILT[deg]        eye angle — the one that matters
     SIZE[n] SPACING[n] EYECOLOR[#8CE8FF]
     MOUTH[smile]     line smile frown o wave
-    OPEN[0.6]        resting mouth height
+    OPEN[0.6]        speaking mouth height
     LEVEL[0.8]       force the voice level, for scripting in silence
     SEGS[13] MOUTHCOLOR[#FFFFFF]
-    GLOW[n] TEXTURE[n] COLOR[#0A1A24] PAN[x,y] SCALE[n] DIM[n] SPD[n]
+    GLOW[n] TEXTURE[n] PAN[x,y] SCALE[n] DIM[n] SPD[n]
     LAYERS[...] TUNE[...]
 """
 
 from __future__ import annotations
 
 import math
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 import numpy as np
+from PIL import Image
 
 try:
     from plugin_core.mochi_animations import Animation
@@ -67,16 +67,82 @@ except ImportError:  # rendered outside the node — dev/tools/make_cards.py
 
 TAU = math.pi * 2
 
-#: Measured off assets/eve.png: eyes at x=156 and x=594 of 768, both on
-#: y=210 of 480, each about 205 across. As fractions, so the rig holds
-#: at any size.
-EYE_R = 205 / 2 / 768
-SPACING = (594 - 156) / 768
-EYE_Y = 210 / 480
+#: Geometry measured from the actual reference. The lit-pixel centroids
+#: are (154, 209) and (592, 209); the face itself is deliberately a few
+#: pixels left of the mathematical centre of its 768 x 480 canvas.
+REFERENCE_W, REFERENCE_H = 768, 480
+LEFT_EYE_X, RIGHT_EYE_X = 154.0, 592.0
+EYE_Y_PX = 209.0
+FACE_X = ((LEFT_EYE_X + RIGHT_EYE_X) * 0.5) / REFERENCE_W
+SPACING = (RIGHT_EYE_X - LEFT_EYE_X) / REFERENCE_W
+EYE_Y = EYE_Y_PX / REFERENCE_H
+MOUTH_Y = 378.0 / REFERENCE_H
 
-#: Mouth shapes: the resting height of each segment across the row,
-#: sampled at u in 0..1. The voice modulates these; it does not
-#: replace them, which is why a smile can talk.
+# Public scale hint retained for scripts written against the first
+# conversion. The visible eye body is about 260 px tall in the source.
+EYE_R = 130.0 / REFERENCE_H
+
+DEFAULT_EYE_TINT = (20, 211, 255)
+
+
+def _load_reference() -> np.ndarray:
+    path = Path(__file__).resolve().parent / "assets" / "eve.png"
+    return np.asarray(Image.open(path).convert("RGB"), dtype=np.float32)
+
+
+def _vertical_soften(image: np.ndarray, radius: int = 3) -> np.ndarray:
+    """Remove the phosphor lines while retaining the original silhouette."""
+    padded = np.pad(image, ((radius, radius), (0, 0), (0, 0)), mode="edge")
+    return sum(padded[offset:offset + image.shape[0]]
+               for offset in range(radius * 2 + 1)) / (radius * 2 + 1)
+
+
+_REFERENCE = _load_reference()
+_REFERENCE_SMOOTH = _vertical_soften(_REFERENCE)
+_REFERENCE_LUMA = _REFERENCE.max(axis=2)
+# Split the material into its luminous body and surrounding bloom so
+# LAYERS remains useful. Added together at defaults, these are the source.
+_CORE_ALPHA = np.clip((_REFERENCE_LUMA - 34.0) / 92.0, 0.0, 1.0)[:, :, None]
+_REFERENCE_CORE = _REFERENCE * _CORE_ALPHA
+_REFERENCE_HALO = _REFERENCE - _REFERENCE_CORE
+_SMOOTH_CORE = _REFERENCE_SMOOTH * _CORE_ALPHA
+_SMOOTH_HALO = _REFERENCE_SMOOTH - _SMOOTH_CORE
+
+
+@lru_cache(maxsize=8)
+def _reference_canvas(width: int, height: int) -> np.ndarray:
+    """The untouched source art, contained without changing its aspect."""
+    scale = min(width / REFERENCE_W, height / REFERENCE_H)
+    draw_w = max(1, round(REFERENCE_W * scale))
+    draw_h = max(1, round(REFERENCE_H * scale))
+    resized = Image.fromarray(_REFERENCE.astype(np.uint8)).resize(
+        (draw_w, draw_h), Image.Resampling.LANCZOS)
+    canvas = np.zeros((height, width, 3), dtype=np.float32)
+    x0, y0 = (width - draw_w) // 2, (height - draw_h) // 2
+    canvas[y0:y0 + draw_h, x0:x0 + draw_w] = np.asarray(
+        resized, dtype=np.float32)
+    return canvas
+
+
+@lru_cache(maxsize=16)
+def _eye_material(texture: float, core: bool, halo: bool,
+                  glow: float, colour: tuple[int, int, int]) -> np.ndarray:
+    amount = float(np.clip(texture, 0.0, 1.0))
+    material = np.zeros_like(_REFERENCE)
+    if core:
+        material += _SMOOTH_CORE * (1.0 - amount) + _REFERENCE_CORE * amount
+    if halo:
+        bloom = max(0.0, glow)
+        material += (_SMOOTH_HALO * (1.0 - amount)
+                     + _REFERENCE_HALO * amount) * bloom
+    if not np.allclose(colour, DEFAULT_EYE_TINT, atol=1.0):
+        # Preserve every phosphor value and edge, changing only its hue.
+        intensity = material.max(axis=2, keepdims=True) / 255.0
+        material = intensity * np.asarray(colour, dtype=np.float32)[None, None, :]
+    return material
+
+#: Mouth shapes: the relative height of each lit speech segment across
+#: the row, sampled at u in 0..1. With no voice, none of them are drawn.
 SHAPES: dict[str, Any] = {
     "line":  lambda u: 0.32 + 0.0 * u,
     "smile": lambda u: 0.22 + 0.85 * (1 - (2 * u - 1) ** 2) ** 1.4,
@@ -158,12 +224,7 @@ def _path_from(params: dict) -> Any:
 
 
 class Eye:
-    """One eye. A main circle with an inner gradient, and a TILT.
-
-    Tilt is the control that matters and it is why this is a rotated
-    ellipse rather than a disc: a circle turned is still a circle, and
-    EVE's whole range is the angle of the shape.
-    """
+    """One transformable instance of an eye from the source artwork."""
 
     def __init__(self) -> None:
         self.tilt = 0.0          # degrees, mirrored between the two
@@ -172,10 +233,20 @@ class Eye:
         self.squint = 0.0
         self.scale = 1.0
 
-    def draw(self, rgb: np.ndarray, cx: float, cy: float, radius: float,
-             colour: np.ndarray, side: int, glow: float) -> None:
-        radius = radius * max(0.02, self.scale)
-        pad = radius * 2.4
+    def draw(self, rgb: np.ndarray, cx: float, cy: float, fit: float,
+             source_x: float, material: np.ndarray, side: int,
+             roll: float) -> None:
+        """Inverse-map the real CRT eye through the current pose."""
+        sx = fit * max(0.02, self.scale)
+        sy = sx * max(0.025, 1.0 - self.blink) \
+            * max(0.2, 1.0 - 0.55 * self.squint)
+        if sy <= 0.05:
+            return
+
+        cx += self.gaze[0] * 18.0 * fit
+        cy += self.gaze[1] * 18.0 * fit
+        # 190 px includes the source's entire soft blue falloff.
+        pad = 190.0 * max(sx, sy)
         x0 = max(0, int(cx - pad)); x1 = min(rgb.shape[1], int(cx + pad) + 1)
         y0 = max(0, int(cy - pad)); y1 = min(rgb.shape[0], int(cy + pad) + 1)
         if x1 <= x0 or y1 <= y0:
@@ -183,35 +254,34 @@ class Eye:
         view = rgb[y0:y1, x0:x1]
         xs = np.arange(x0, x1, dtype=np.float32) - cx + 0.5
         ys = np.arange(y0, y1, dtype=np.float32) - cy + 0.5
-        dx = np.broadcast_to(xs[None, :], view.shape[:2]) - self.gaze[0] * radius * 0.22
-        dy = np.broadcast_to(ys[:, None], view.shape[:2]) - self.gaze[1] * radius * 0.22
+        dx = np.broadcast_to(xs[None, :], view.shape[:2])
+        dy = np.broadcast_to(ys[:, None], view.shape[:2])
 
         # Mirrored, so a tilt is a matching pair of angles rather than
         # two eyes leaning the same way, which reads as a head tilt.
-        turn = math.radians(self.tilt * side)
+        turn = math.radians(self.tilt * side + roll)
         c, s = math.cos(turn), math.sin(turn)
         u, v = dx * c + dy * s, -dx * s + dy * c
-
-        tall = radius * (1.0 - 0.55 * self.squint) * (1.0 - self.blink)
-        if tall <= 0.5:
+        source_cols = source_x + u / sx
+        source_rows = EYE_Y_PX + v / sy
+        ix = np.rint(source_cols).astype(np.int32)
+        iy = np.rint(source_rows).astype(np.int32)
+        valid = ((ix >= 0) & (ix < REFERENCE_W)
+                 & (iy >= 0) & (iy < REFERENCE_H)
+                 & (np.abs(source_cols - source_x) <= 190.0)
+                 & (np.abs(source_rows - EYE_Y_PX) <= 190.0))
+        if not valid.any():
             return
-        wide = radius * 0.66
-        r = np.sqrt((u / wide) ** 2 + (v / tall) ** 2)
-
-        view += np.clip(1 - r / (2.2 * max(0.2, glow)), 0, 1)[:, :, None] ** 2.5 \
-            * colour * 0.16                                   # the eye's own glow
-        view += np.clip((1 - r) * min(wide, tall) * 0.5, 0, 1)[:, :, None] \
-            * colour * 0.85                                   # the main body
-        view += np.clip((0.55 - r) * min(wide, tall), 0, 1)[:, :, None] \
-            * colour * 0.55                                   # inner gradient
+        sampled = np.zeros_like(view)
+        sampled[valid] = material[iy[valid], ix[valid]]
+        view += sampled
 
 
 class Mouth:
     """A row of light segments. The new rig.
 
-    Not a shape that opens on a timer: a SHAPE sets the resting profile
-    and the live voice level modulates it, so `smile` while speaking is
-    a smile that talks rather than a smile that stops.
+    A SHAPE sets the illuminated speech profile. With no live voice level,
+    every segment decays all the way to black.
     """
 
     def __init__(self, segments: int = 13) -> None:
@@ -232,20 +302,22 @@ class Mouth:
         profile = np.asarray(
             SHAPES.get(self.shape, SHAPES["line"])(u), dtype=np.float32)
         profile = np.broadcast_to(profile, (self.segments,)).copy()
-        if level > 0.02:
+        if level > 0.015:
             # Speech: the middle moves most, because that is where a
             # mouth opens. A flat multiply makes the whole bar pump,
             # which reads as a graphic equaliser, not a face.
-            middle = 1 - np.abs(u - 0.5) * 1.4
-            profile = profile * (0.55 + 1.5 * level * np.clip(middle, 0, 1))
+            middle = np.clip(1 - np.abs(u - 0.5) * 1.4, 0, 1)
+            profile = profile * (0.18 + 1.7 * level * middle)
             profile *= 1 + 0.12 * np.sin(u * TAU * 3 + clock * 9)
-        target = np.clip(profile * self.open, 0.02, 1.6)
+            target = np.clip(profile * self.open, 0.0, 1.6)
+        else:
+            target = np.zeros_like(profile)
         self.values += (target - self.values) * self.smooth
         return self.values
 
 
 class Eve(Animation):
-    """The visor: a glowing panel, two rigged eyes, and a mouth."""
+    """Two source-faithful CRT eyes and a speech-only illuminated mouth."""
 
     amplitude_param: float = 0.0
 
@@ -269,7 +341,7 @@ class Eve(Animation):
         self.forced = -1.0
         self.only: tuple = ()
         self.background = (0, 0, 0)
-        self.tints = {"eye": (150, 236, 255), "mouth": (226, 250, 255),
+        self.tints = {"eye": DEFAULT_EYE_TINT, "mouth": (226, 250, 255),
                       "panel": (10, 26, 36)}
 
     @property
@@ -355,49 +427,65 @@ class Eve(Animation):
         rgb = np.zeros((height, width, 3), dtype=np.float32)
         rgb[:, :] = self.background
         short = min(width, height)
-        radius = max(2.0, short * EYE_R * max(0.05, self.scale) * 1.6)
-        gap = width * SPACING * 0.5 * self.spacing * max(0.05, self.scale)
-        cx = width / 2 + self.pan[0] * width * 0.5
-        cy = height * EYE_Y + self.pan[1] * height * 0.5
+        fit = min(width / REFERENCE_W, height / REFERENCE_H)
+        origin_x = (width - REFERENCE_W * fit) * 0.5
+        origin_y = (height - REFERENCE_H * fit) * 0.5
+        face_scale = max(0.05, self.scale)
+        gap = (RIGHT_EYE_X - LEFT_EYE_X) * 0.5 * fit \
+            * self.spacing * face_scale
+        cx = origin_x + REFERENCE_W * FACE_X * fit \
+            + self.pan[0] * width * 0.5
+        cy = origin_y + EYE_Y_PX * fit + self.pan[1] * height * 0.5
 
         eye_ink = np.asarray(self.tints["eye"], dtype=np.float32)
         mouth_ink = np.asarray(self.tints["mouth"], dtype=np.float32)
-        panel_ink = np.asarray(self.tints["panel"], dtype=np.float32)
 
         def wanted(name: str) -> bool:
             return not self.only or name in self.only
 
-        ys = np.arange(height, dtype=np.float32) - cy
-        xs = np.arange(width, dtype=np.float32) - cx
-        dx = np.broadcast_to(xs[None, :], (height, width))
-        dy = np.broadcast_to(ys[:, None], (height, width))
-        r = np.sqrt(dx * dx + dy * dy)
+        core, halo = wanted("eyes"), wanted("halo")
+        eye_texture = self.texture if (not self.only or wanted("texture")) else 0.0
+        reference_pose = (
+            core and halo and abs(eye_texture - 1.0) < 1e-6
+            and abs(self.glow - 1.0) < 1e-6
+            and abs(self.scale - 1.0) < 1e-6
+            and abs(self.spacing - 1.0) < 1e-6
+            and abs(self.roll) < 1e-6 and self.pan == (0.0, 0.0)
+            and np.allclose(eye_ink, DEFAULT_EYE_TINT, atol=1.0)
+            and all(abs(eye.tilt) < 1e-6 and eye.gaze == (0.0, 0.0)
+                    and abs(eye.blink) < 1e-6 and abs(eye.squint) < 1e-6
+                    and abs(eye.scale - 1.0) < 1e-6 for eye in self.eyes)
+        )
 
-        # ── halo: the LARGER circle, a glowing gradient ──
-        if wanted("halo"):
-            reach = short * 0.62 * self.glow
-            rgb += np.clip(1 - r / reach, 0, 1)[:, :, None] ** 2.0 * panel_ink * 3.2
-            rgb += np.clip(1 - r / (reach * 0.5), 0, 1)[:, :, None] ** 3.0 \
-                * eye_ink * 0.10
-
-        # ── the eyes ──
-        if wanted("eyes"):
+        # The neutral pose is the source design pixel-for-pixel. Other
+        # poses transform that same material; they never redraw an ellipse.
+        if reference_pose:
+            rgb += _reference_canvas(width, height)
+        elif core or halo:
+            material = _eye_material(
+                round(float(eye_texture), 4), core, halo,
+                round(float(self.glow), 4),
+                tuple(int(value) for value in eye_ink))
             roll = math.radians(self.roll)
-            for side, eye in zip((-1, 1), self.eyes):
+            for side, eye, source_x in zip(
+                    (-1, 1), self.eyes, (LEFT_EYE_X, RIGHT_EYE_X)):
                 ex, ey = side * gap, 0.0
                 eye.draw(rgb, cx + ex * math.cos(roll) - ey * math.sin(roll),
                          cy + ex * math.sin(roll) + ey * math.cos(roll),
-                         radius, eye_ink, side, self.glow)
+                         fit * face_scale, source_x, material, side, self.roll)
 
         # ── the mouth: segments of light under the eyes ──
+        bars = self.mouth.step(clock, loud)
         if wanted("mouth"):
-            bars = self.mouth.step(clock, loud)
-            span = gap * 1.5
-            my = cy + radius * 2.3
+            span = 110.0 * fit * face_scale
+            my = origin_y + MOUTH_Y * REFERENCE_H * fit \
+                + self.pan[1] * height * 0.5
             unit = span * 2 / self.mouth.segments
             for index, value in enumerate(bars):
+                if value <= 0.003:
+                    continue
                 bx = cx - span + unit * (index + 0.5)
-                half_h = max(0.6, radius * 0.42 * float(value))
+                half_h = max(0.6, short * 0.052 * float(value))
                 half_w = unit * 0.34
                 # A segment's own window. Painting each one across the
                 # whole frame is thirteen full-frame passes and was most
@@ -415,15 +503,15 @@ class Eve(Animation):
                 rgb[y0:y1, x0:x1] += (sy[:, None] * sx[None, :])[:, :, None] \
                     * mouth_ink
 
-        # ── texture: the scanline layer that makes it a SCREEN ──
-        if wanted("texture") and self.texture > 0.001:
+        # Scanning light is confined to already-lit pixels. The old global
+        # stripe filled the black bridge and invented a third, central eye.
+        if self.scan:
             rows = np.arange(height, dtype=np.float32)
-            stripe = 0.86 + 0.14 * np.sign(np.sin(rows * math.pi / 2.0))
-            rgb *= (1 - self.texture + self.texture * stripe)[:, None, None]
-            if self.scan:
-                band = ((clock * 0.35) % 1.0) * height * 1.4 - height * 0.2
-                glowline = np.clip(1 - np.abs(rows - band) / (height * 0.05), 0, 1)
-                rgb += glowline[:, None, None] * eye_ink * 0.22 * self.scan
+            band = ((clock * 0.35) % 1.0) * height * 1.4 - height * 0.2
+            glowline = np.clip(1 - np.abs(rows - band) / (height * 0.05), 0, 1)
+            lit = np.clip(rgb.max(axis=2) / 100.0, 0.0, 1.0)
+            rgb += glowline[:, None, None] * lit[:, :, None] \
+                * eye_ink * 0.22 * self.scan
 
         rgb *= max(0.0, self.dim)
         np.clip(rgb, 0, 255, out=rgb)

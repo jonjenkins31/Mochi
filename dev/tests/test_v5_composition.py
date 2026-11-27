@@ -108,7 +108,7 @@ def test_v5_1_added_no_code_to_the_app():
     ONE exception, and it is the point of the directory:
     `modules/jaeger_kokoro_tts.py` may import `jaeger_kokoro_tts`. That
     file exists to be the single named place a provider is spelled out —
-    `modules/jaeger_agent.py` has imported `jaeger_agent.messages` since
+    `modules/jaeger_agent.py` has imported `jaeger_agent` since
     v5.2 for exactly that reason. What must not happen is a SECOND file
     naming the provider, or an integration reaching into a provider that
     is not its namesake, and both are still caught below."""
@@ -435,3 +435,20 @@ def test_the_launcher_resolves_a_variant_by_name():
     assert m.resolve_manifest("jaeger").name == "jaeger.toml"
     assert m.resolve_manifest("sim.toml").name == "sim.toml"
     assert m.resolve_manifest("nope") is None
+
+
+def test_the_ui_theme_matches_jaeger_os():
+    """Mochi keeps its own copy of the colour tokens so its UI builds
+    without a sibling checkout. JaegerOS owns the values; the shared dev
+    interface is drawn from them, and an app whose copy drifted would sit
+    next to a dev view in different colours."""
+    import pathlib
+    import re
+
+    from jaeger_os.app import ui
+
+    root = pathlib.Path(__file__).resolve().parents[2]
+    mine = (root / "desktop-ui/src/theme.css").read_text()
+    rule = re.search(r":root\s*\{[^}]*\}", mine).group(0)
+    squash = lambda s: re.sub(r"\s+", "", s)
+    assert squash(rule) == squash(ui.theme_tokens())

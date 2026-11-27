@@ -1,0 +1,37 @@
+{
+  "date": "2026-11-08",
+  "platform": "macOS Apple Silicon",
+  "pack": "0.2.1",
+  "host": "Tauri 2 / Rust / React",
+  "python_tests": 54,
+  "rust_validation_tests": "passed",
+  "clippy": "warnings denied",
+  "pipe_checks": {
+    "first_snapshot_ms": [
+      1707,
+      501
+    ],
+    "clip": true,
+    "stop": true,
+    "invalid_command_rejected": true,
+    "parent_pipe_close_exit": 0
+  },
+  "native_checks": [
+    "3D rendering",
+    "manual clip playback",
+    "conversation persistence",
+    "Kokoro speech routing",
+    "current_time tool activity",
+    "shell approval and actual printf output",
+    "window close reaps backend",
+    "Qt fallback bridge and clip playback",
+    "Final Rust build Whisper microphone start/stop"
+  ],
+  "limits": [
+    "No controlled FPS or speech latency improvement established",
+    "Local checkout/venv required",
+    "No portable signed installer",
+    "Web and robot deployment adapters not qualified",
+    "Small model can claim actions without tool calls"
+  ]
+}

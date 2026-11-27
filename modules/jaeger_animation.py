@@ -85,6 +85,9 @@ def play(bus: Any, character: Character, expression: str,
     for a procedural asset. The artwork's physical layout therefore
     stays in YAML instead of leaking into this dispatcher.
     """
+    if getattr(character, 'avatar_session', None) is not None:
+        return character.avatar_session.expression(expression or character.default_expression)
+
     expr = expression or character.default_expression
     state = mouth or character.default_mouth
     if expr not in character.expressions:

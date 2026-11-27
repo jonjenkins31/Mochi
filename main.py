@@ -33,9 +33,12 @@ PROJECT_ROOT = pathlib.Path(__file__).resolve().parent
 def _parse(argv: list[str]) -> argparse.Namespace:
     p = argparse.ArgumentParser(
         prog="mochi", description="Play a character.")
-    p.add_argument("variant", nargs="?", default="jaeger", metavar="VARIANT",
+    p.add_argument("variant", nargs="?", default="avatar", metavar="VARIANT",
                    help="which manifest to bring up: a name (sim -> "
-                        "sim.toml) or a path. Default: jaeger.toml")
+                        "sim.toml) or a path. Default: avatar.toml")
+    p.add_argument("--dev", action="store_true",
+                   help="also open the dev interface: nodes, bus traffic, "
+                        "send a test message")
     p.add_argument("--character", metavar="NAME",
                    help="character pack to load (default: from the manifest)")
     p.add_argument("--asset", metavar="FILE",
@@ -167,6 +170,9 @@ def main(argv: list[str] | None = None) -> int:
     manifest = resolve_manifest(args.variant)
     if manifest is None:
         return 2
+    if manifest.stem.startswith("avatar") and (args.character or args.asset or args.operator):
+        print("The avatar surface loads only Mochi. Use main.py jaeger with legacy player/editor flags.", file=sys.stderr)
+        return 2
 
     # Mochi wants a chatbot, not an agent — but that is a SETTING, not a
     # limit built into the app, so it is read from the manifest like
@@ -177,6 +183,8 @@ def main(argv: list[str] | None = None) -> int:
     # import time. By the time a node boots it is far too late.
     from modules import jaeger_agent as mind
     mind.chat_only(not _wants_tools(manifest))
+    if manifest.stem.startswith("avatar"):
+        os.environ.setdefault("JAEGER_AGENT_NO_SKILLS", "1")
 
     if args.nodes:
         return print_inventory(manifest)
@@ -231,6 +239,13 @@ def main(argv: list[str] | None = None) -> int:
 
         voice_modes.apply(app.spec.inline_config,
                           voice_modes.current(app.spec.inline_config))
+        if args.dev:
+            # The dev view is JaegerOS's, shared by every app. Mochi is
+            # the virtual robot, so sending test messages is allowed
+            # here; JP01 leaves it off.
+            from jaeger_os.app import devui
+
+            devui.enable(app, allow_publish=True)
         return app.run()
     except KeyboardInterrupt:
         return 0

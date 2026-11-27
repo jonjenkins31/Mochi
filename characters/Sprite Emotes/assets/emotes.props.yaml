@@ -1,17 +1,17 @@
 schema: asset-props/v1
 
-name: "Emotes"
+name: "Emotes — Crop-Expanded Square LED Matrix"
 author: "Jenkins Robotics"
 license: "Apache-2.0"
 kind: sprite_sheet
 
-# The demo character shipped with JaegerAnimation. Pixel-art, readable
-# down to 64x64, and small enough that a bare install has a face without
-# pulling any content.
+# Each source sprite is cropped from 128x128 to 88x88 before nearest-neighbour
+# enlargement back to 128x128. This gives expression features about 45% more
+# effective matrix resolution. Every cell has a two-pixel separation border.
 hint: >-
   Nine emotions in two mouth states. Column selects the emotion, row
-  selects open (talking) or closed (idle) — so alternating rows on a
-  fixed column is a mouth flap, and changing column is a mood change.
+  selects open (talking) or closed (idle). Eight independent 6x1 strips
+  carry authored transitions from neutral closed idle to every other emotion.
 
 # ── grid ─────────────────────────────────────────────────────────
 # Uniform 9x2. The sprite adapter addresses it with
@@ -23,8 +23,6 @@ sheet_size: [1152, 256]
 
 # ── rows ─────────────────────────────────────────────────────────
 # The two rows are the same nine faces, differing only in the mouth.
-# That is the whole reason this sheet is a talking face rather than 18
-# unrelated pictures.
 rows:
   0: open      # mouth open — use while speaking
   1: closed    # mouth closed — resting / idle
@@ -55,7 +53,7 @@ cells:
 
 # ── emotions ─────────────────────────────────────────────────────
 # The column index for each emotion, so a consumer can pick a mood and
-# a mouth state independently:  cell = column + row * 9
+# a mouth state independently: cell = column + row * 9.
 emotions:
   love: 0
   shocked: 1
@@ -78,7 +76,7 @@ framing: fit
 scaling: nearest
 
 # ── provenance ───────────────────────────────────────────────────
-# Derived from Mochi's assets/bmps/random_emotes.bmp, a 1280x456
-# screenshot containing two 3x3 grids plus UI chrome. Rebuild with:
-#   python dev/tools/build_emotes_atlas.py
-source: "assets/random_emotes.bmp"
+# Center-cropped from the circular emotes.png reference before enlargement and
+# connected-background filling. Rebuild the snapshot and transition sheets with:
+#   python dev/tools/build_square_emotes_atlas.py
+source: "assets/emotes.png"

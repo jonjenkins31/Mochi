@@ -1,22 +1,17 @@
-"""HAL 9000 — one lens, drawn from maths.
+"""HAL 9000 — a photographic optical lens with rigged internal light.
 
-Was a photograph. It is a rig now, and it is the second math character
-after Crazy Eyes, which makes it the test of whether that pattern
-generalises. Two things it does that the eyes do not:
+The neutral housing and glass come from ``assets/hal-lens-v2.png``: blue
+metal bezel, concentric black trim, convex wine-dark glass, and cyan-white
+reflections. Those material cues are what make this a camera lens instead
+of a stack of coloured circles.
 
-    ONE EYE, NOT A PAIR.  There is no spacing, no convergence, no
-    winking. The whole rig points at the head transform instead, and
-    the layer stack got simpler by losing an entire concept.
+The RED OPTICS remain a rig. Their level, spread, pulse rate, core size,
+scan and voice response animate independently over the photographic glass.
+At its neutral values the artwork is untouched; changing a control changes
+the light inside the lens rather than fading the metal and reflections.
 
-    COLOUR PER LAYER.     Crazy Eyes is monochrome — one ink, and
-    every ring is a brightness of it. HAL is not: a deep red field
-    with a hot yellow-white core is the character, and rendering it in
-    one colour makes a red circle, not HAL. So each layer carries its
-    own RGB and they composite.
-
-That second one is the interesting result. A math character is not
-"rings in a colour" — it is a stack with a colour each, and the eyes
-were the special case all along.
+The procedural layer stack is still available for isolated LAYERS and
+TUNE demonstrations, but normal states use the realistic lens material.
 
 THE STACK, outside in:
 
@@ -31,12 +26,14 @@ THE STACK, outside in:
 CONTROLS, as mscript tokens on the MATH command:
 
     STATE[alarmed]     a named preset
-    SIZE[1.4]          the lens itself, and what the demo leans on
+    SIZE[1.4]          size of the illuminated optics inside the glass
     PAN[x,y] TILT[deg] SCALE[n]     the housing
     COLOR[#FF2200]     the field
     CORE[#FFE9A8]      the hot centre
     GLOW[1.6]          how far the red spills
+    LEVEL[1.2]         red optical intensity, independent of the housing
     PULSE[0.4] RATE[2] breathing depth and speed
+    VOICE[0.35]        how strongly live speech raises the red level
     SCAN[1]            a readout line crossing the lens
     DIM[0.3]           overall brightness — 0 is powered down
     LAYERS[iris,core]  draw a subset
@@ -50,9 +47,12 @@ HAL sitting there watching you.
 from __future__ import annotations
 
 import math
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 import numpy as np
+from PIL import Image
 
 try:
     from plugin_core.mochi_animations import Animation
@@ -69,6 +69,35 @@ except ImportError:  # rendered outside the node — dev/tools/make_cards.py
             self.w, self.h = w, h
 
 TAU = math.pi * 2
+
+REFERENCE_W = REFERENCE_H = 1254
+REFERENCE_CENTER = (0.5, 0.491)
+
+
+def _load_reference() -> np.ndarray:
+    path = Path(__file__).resolve().parent / "assets" / "hal-lens-v2.png"
+    return np.asarray(Image.open(path).convert("RGB"), dtype=np.float32)
+
+
+_REFERENCE = _load_reference()
+
+
+@lru_cache(maxsize=8)
+def _reference_material(width: int, height: int) -> tuple[np.ndarray, np.ndarray]:
+    """Contained lens artwork plus a mask of only its red emission."""
+    scale = min(width / REFERENCE_W, height / REFERENCE_H)
+    draw_w = max(1, round(REFERENCE_W * scale))
+    draw_h = max(1, round(REFERENCE_H * scale))
+    resized = Image.fromarray(_REFERENCE.astype(np.uint8)).resize(
+        (draw_w, draw_h), Image.Resampling.LANCZOS)
+    canvas = np.zeros((height, width, 3), dtype=np.float32)
+    x0, y0 = (width - draw_w) // 2, (height - draw_h) // 2
+    canvas[y0:y0 + draw_h, x0:x0 + draw_w] = np.asarray(
+        resized, dtype=np.float32)
+    red = canvas[:, :, 0]
+    other = np.maximum(canvas[:, :, 1], canvas[:, :, 2])
+    emission = np.clip((red - other * 1.12 - 5.0) / 150.0, 0.0, 1.0)
+    return canvas, emission
 
 #: `radius` throughout this file means the RED LENS, not the housing —
 #: measured off the reference photo, where the glow is r=15, the dark
@@ -224,9 +253,11 @@ class Lens:
 
     def __init__(self) -> None:
         self.scale = 1.0
+        self.level = 1.0
         self.pulse = 0.16
         self.rate = 1.1
         self.glow = 1.0
+        self.voice = 0.28
         self.scan = 0.0
         self.overrides: dict[str, dict] = {}
         self.only: tuple = ()
@@ -319,6 +350,7 @@ class Hal(Animation):
         self.state = "idle"
         self._path = None
         self._move_s = 1.0
+        self._audio = 0.0
         # the housing
         self.pan = (0.0, 0.0)
         self.tilt = 0.0
@@ -366,9 +398,11 @@ class Hal(Animation):
 
         lens = self.lens
         lens.scale = _number(pick("size"), preset.get("size", 1.0))
+        lens.level = _number(pick("level"), preset.get("level", 1.0))
         lens.pulse = _number(pick("pulse"), preset.get("pulse", 0.16))
         lens.rate = _number(pick("rate"), preset.get("rate", 1.1))
         lens.glow = _number(pick("glow"), preset.get("glow", 1.0))
+        lens.voice = _number(pick("voice"), preset.get("voice", 0.28))
         lens.scan = _number(pick("scan"), preset.get("scan", 0.0))
         lens.overrides = _tune(pick("tune"), preset.get("tune", {}))
         lens.only = _names(pick("layers"), preset.get("layers", ()))
@@ -379,11 +413,96 @@ class Hal(Animation):
         elif kwargs:
             self.on_enter(state=self.state, **kwargs)
 
+    def audio_level(self) -> float:
+        """A held voice envelope; raw TTS chunks have small silent gaps."""
+        live = max(0.0, min(1.0, float(self.amplitude_param or 0.0)))
+        self._audio = max(live, self._audio * 0.82)
+        return self._audio
+
+    def _draw_reference(self, width: int, height: int,
+                        clock: float) -> np.ndarray:
+        """Photographic glass with independently rigged internal optics."""
+        source, emission = _reference_material(width, height)
+        rgb = source.copy()
+        lens = self.lens
+
+        field = np.asarray(self.tints["field"], dtype=np.float32)
+        core = np.asarray(self.tints["core"], dtype=np.float32)
+        default_field = np.asarray((255, 26, 8), dtype=np.float32)
+        if not np.allclose(field, default_field, atol=1.0):
+            # Re-hue only pixels whose red emission exceeds the blue glass
+            # and cyan reflections; the bezel must never follow COLOR.
+            excess = np.maximum(
+                source[:, :, 0] - np.maximum(source[:, :, 1], source[:, :, 2]),
+                0.0)
+            rgb[:, :, 0] -= excess * 0.72
+            rgb += excess[:, :, None] * (field / 255.0)[None, None, :] * 0.72
+
+        # A powered lamp surges above its resting level; it does not invert
+        # into a dark pulse. This waveform starts at neutral and stays 0..1.
+        wave = 0.5 - 0.5 * math.cos(clock * lens.rate * TAU)
+        level = max(0.0, lens.level * (
+            1.0 + lens.pulse * wave + lens.voice * self.audio_level()))
+        rgb += (level - 1.0) * emission[:, :, None] \
+            * field[None, None, :] * 0.58
+
+        short = min(width, height)
+        x0, y0 = (width - short) * 0.5, (height - short) * 0.5
+        cx = x0 + short * REFERENCE_CENTER[0]
+        cy = y0 + short * REFERENCE_CENTER[1]
+        xs = np.arange(width, dtype=np.float32) - cx + 0.5
+        ys = np.arange(height, dtype=np.float32) - cy + 0.5
+        dx = np.broadcast_to(xs[None, :], (height, width))
+        dy = np.broadcast_to(ys[:, None], (height, width))
+        r2 = dx * dx + dy * dy
+
+        # Subtract the neutral gaussian and add the controlled one. At
+        # LEVEL=GLOW=SIZE=1 this is exactly zero and the source is untouched.
+        base_sigma = max(1.0, short * 0.105)
+        live_sigma = base_sigma * max(0.15, lens.scale) * max(0.2, lens.glow)
+        base_glow = np.exp(-r2 / (2.0 * base_sigma * base_sigma))
+        live_glow = np.exp(-r2 / (2.0 * live_sigma * live_sigma))
+        bloom_level = max(0.0, self.bloom / 0.55)
+        rgb += (live_glow * level * bloom_level - base_glow)[:, :, None] \
+            * field[None, None, :] * 0.115
+
+        base_core_sigma = max(0.8, short * 0.019)
+        live_core_sigma = base_core_sigma * max(0.18, lens.scale)
+        base_core = np.exp(-r2 / (2.0 * base_core_sigma ** 2))
+        live_core = np.exp(-r2 / (2.0 * live_core_sigma ** 2))
+        rgb += (live_core * level - base_core)[:, :, None] \
+            * core[None, None, :] * 0.18
+
+        if lens.scan:
+            band_y = cy + (((clock * 0.32) % 1.0) * 2 - 1) * short * 0.28
+            line = np.clip(1 - np.abs(
+                np.arange(height, dtype=np.float32) - band_y) / max(1, short * 0.012),
+                0, 1)
+            glass = np.clip(1 - np.sqrt(r2) / (short * 0.39), 0, 1)
+            rgb += line[:, None, None] * glass[:, :, None] \
+                * field[None, None, :] * 0.18 * lens.scan
+        return rgb
+
     def render_into(self, t: float, frame_rgb: np.ndarray) -> None:
         if self._path is not None:
             self.on_enter(**self._path.at(t / max(1e-6, self._move_s)))
         height, width = frame_rgb.shape[0], frame_rgb.shape[1]
         clock = t * self.speed
+
+        reference_mode = (
+            self.pan == (0.0, 0.0) and abs(self.tilt) < 1e-6
+            and abs(self.scale - 1.0) < 1e-6
+            and self.background == (0, 0, 0)
+            and self.tints["plate"] == (128, 122, 120)
+            and self.tints["catch"] == (255, 255, 255)
+            and not self.lens.only and not self.lens.overrides
+        )
+        if reference_mode:
+            rgb = self._draw_reference(width, height, clock)
+            rgb *= max(0.0, self.dim)
+            np.clip(rgb, 0, 255, out=rgb)
+            frame_rgb[:, :] = rgb.astype(np.uint8)
+            return
 
         radius = max(1.5, min(width, height) * LENS * 0.5
                      * max(0.02, self.scale))

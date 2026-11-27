@@ -128,7 +128,7 @@ way `modules/` shadows an installed module. Copy the demo in, edit it,
 and yours is what plays:
 
 ```bash
-cp -a ../JaegerAnimation/jaeger_animation/assets/characters/emotes \
+cp -a ../jaeger-module-animation/jaeger_animation/assets/characters/emotes \
       characters/my-emotes
 python3 main.py --character my-emotes
 ```

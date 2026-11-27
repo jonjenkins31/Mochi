@@ -1,0 +1,53 @@
+{
+  "verification": "local acceptance, November 8 2026",
+  "scope": "Qwen3 1.7B in-process + JaegerAgent + actual Kokoro speaker + prerecorded Whisper",
+  "records": [
+    {
+      "query": "Use current_time to tell me the current local time.",
+      "seconds": 0.488,
+      "tools": [
+        "current_time"
+      ],
+      "reply": "The current local time is November 8, 2026, at 10:50 PM."
+    },
+    {
+      "query": "Create a file called hello.txt containing exactly the three words Hello from Mochi (no punctuation). Use write_file.",
+      "seconds": 0.645,
+      "tools": [
+        "write_file"
+      ],
+      "reply": "The file `hello.txt` has been successfully created with the content \"Hello from Mochi\"."
+    },
+    {
+      "query": "Remember my favorite test color is teal. Use remember.",
+      "seconds": 0.585,
+      "tools": [
+        "remember"
+      ],
+      "reply": "Your favorite test color has been remembered as \"teal\"."
+    },
+    {
+      "query": "Use perform to play hearts_kiss.",
+      "seconds": 0.568,
+      "tools": [
+        "perform"
+      ],
+      "reply": "I have played the hearts_kiss action."
+    },
+    {
+      "audio_pcm_bytes": 165600,
+      "speaker_states": [
+        "playing",
+        "idle"
+      ],
+      "latency": {
+        "reply_ms": 369,
+        "speech_ms": 1472
+      }
+    },
+    {
+      "whisper_text": "Hello, I am Machi. I can help you with your work today.",
+      "decode_s": 0.7004102086648345
+    }
+  ]
+}

@@ -139,3 +139,14 @@ jaeger.*.toml
 # Rendered dialogue: a content-addressed cache, rebuildable from the
 # scripts. Committing it would put a speech model's output in git.
 render/
+
+# React desktop build and dependencies
+node_modules/
+
+# Rust native host
+desktop-ui/src-tauri/target/
+desktop-ui/src-tauri/gen/
+web/node_modules/
+# Kept local: over GitHub's 100 MB limit, private, or other checkouts (2026-11-26)
+/.jaeger_agent_omni/memory/state.db
+/.jaeger_os/avatar/memory/state.db

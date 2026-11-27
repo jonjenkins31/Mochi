@@ -1,7 +1,7 @@
 [Header start]
 ! Crazy Eyes gives the tour — the whole rig, one control at a time.
-! Was a still image. Everything below is computed, which is the only
-! reason any of it can be scripted.
+! The neutral face is the original artwork. Moving poses rebuild its
+! rings and cross/iris overlay, which is why they can be scripted.
 !
 ! Every clip line carries its FULL state: the engine opens a new clip
 ! per command, so a line with only GAZE would quietly lose the rest.
@@ -25,19 +25,19 @@ P[5]: STATE[idle] GAZE[0,0]      TILT[0]   COLOR[#51DAF8] DILATE[1.0]
 MATH K[1] STATE[idle] D[1.2]
 SAY TXT['Right! Eyes! Two of them! I used to be a picture, which was fine, except I could only ever look at exactly one thing forever.']
 
-SAY TXT['Now I am maths. Rings and circles in a stack, and every single one of them is a control you can write down.']
+SAY TXT['At rest I am still the original pixels. When I move, those nested rings and the cross over the iris become controls you can write down.']
 
 MATH K[1] STATE[idle] LAYERS[pupil,iris_in,halo_in] D[1.6]
 SAY TXT['That is the pupil layer on its own. A donut, not a dot — the middle is darker than the ring around it.']
 
 MATH K[1] STATE[idle] LAYERS[pupil,iris_in,halo_in,limbus,iris] D[1.6]
-SAY TXT['Add the iris. Twelve segments, and it turns faster than anything else I have.']
+SAY TXT['Add the iris. More concentric rings, with no little gear teeth around them.']
 
-MATH K[1] STATE[idle] LAYERS[pupil,iris_in,halo_in,limbus,iris,bezel,teeth,rim] D[1.6]
-SAY TXT['Now the bezel. Twenty four teeth. The teeth are the point — a smooth ring spinning just looks like a ring.']
+MATH K[1] STATE[idle] LAYERS[pupil,iris_in,halo_in,limbus,iris,bezel,track,rim,cross_cut,cross] D[1.6]
+SAY TXT['Now the bezel. Mostly continuous circular tracks, divided by the dark cross and its fine cyan edge — like the original.']
 
 MATH K[1] STATE[idle] D[1.8]
-SAY TXT['And the reticle over the top, turning the other way. Twelve layers. None of them agree about anything, which is why I never repeat.']
+SAY TXT['And the cross and iris overlay over the top, turning against the rings. That is the movement you see, not a cog turning.']
 
 MATH K[1] STATE[idle] LOOK[left] D[1.0]
 SAY TXT['Now the good part. I can look at things. Left!']
@@ -96,8 +96,8 @@ SAY TXT['And bloom — how much light spills between the rings. Turn it up and I
 MATH K[1] STATE[idle] COLOR[#51DAF8] BLOOM[0.0] D[1.6]
 SAY TXT['Turn it off and you can see the bare geometry. That is what I actually am underneath.']
 
-MATH K[1] STATE[idle] TUNE[iris.rate=0.9;bezel.at=0.55;teeth.count=48] D[2.2]
-SAY TXT['And if none of that is enough, you can reach in and change one ring. Iris spinning nine times faster, bezel pulled in, forty eight teeth instead of twenty four.']
+MATH K[1] STATE[idle] TUNE[cross.rate=-0.12;cross_cut.rate=-0.12;bezel.at=0.55;track.width=0.09] D[2.2]
+SAY TXT['And if none of that is enough, you can reach in and change one ring. The cross turns faster, the bezel pulls in, and the outer track grows wider. Still rings, still the same eye.']
 
 MATH K[1] STATE[idle] BLOOM[0.3] D[1.2]
 SAY TXT['One more thing, and it is the good one. Everything so far was me cutting from pose to pose. Watch what happens when you name the poses instead and let it fill in between.']

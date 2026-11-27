@@ -2,16 +2,14 @@ schema: character/v1
 
 character: hal_9000
 name: "HAL 9000"
-version: 0.1.0
+version: 0.2.0
 author: "Imported from JaegerAI"
 license: "Unspecified"
-description: "The spacecraft Discovery's onboard AI — one red lens, and a very calm voice."
+description: "HAL's realistic convex optical lens, with independently rigged red illumination and a very calm voice."
 
-# Was `image` pointing at a still. It is a rig now: hal.py draws the
-# lens from maths, so it can pulse, grow, scan and power down. The
-# photograph stays in assets/ as the reference the layer radii were
-# measured against — the red core at r=15, the dark well to r=50, the
-# bright plate at r=60-90.
+# hal-lens-v2.png supplies the realistic glass, blue-steel bezel and
+# reflections. hal.py rigs the red optics separately so they can change
+# level, spread, pulse, scan, answer the voice and power down.
 kind: procedural
 
 motion_scripts:
@@ -21,7 +19,7 @@ motion_scripts:
 render:
   adapter: math
   asset: hal.py
-  ideal_size: [320, 420]
+  ideal_size: [512, 512]
   framing: fit
   scaling: smooth
 

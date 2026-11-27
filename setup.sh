@@ -48,14 +48,14 @@ install_jaeger() {          # $1 = sibling dir   $2 = repo name
 # setup; it does not yet expose the same Mochi module contract as these
 # providers.
 install_jaeger ../JaegerOS         JaegerOS
-install_jaeger ../JaegerAnimation  JaegerAnimation
-install_jaeger ../JaegerKokoroTTS  JaegerKokoroTTS
-install_jaeger ../JaegerWhisperSTT JaegerWhisperSTT
-# The mind. Its repo and distribution are lower-case-hyphenated, unlike the
-# four above — the directory name is the repo name, so the helper still works.
+install_jaeger ../jaeger-module-animation jaeger-module-animation
+install_jaeger ../jaeger-module-kokoro    jaeger-module-kokoro
+install_jaeger ../jaeger-module-whisper   jaeger-module-whisper
+# The mind. Folder name and GitHub repo name match (jaeger-module-*), so the
+# helper works for both the sibling checkout and the URL fallback.
 # llama-cpp-python rides along as a BASE dependency: the brain runs on this
 # machine with no server and no API key.
-install_jaeger ../jaeger-agent     jaeger-agent
+install_jaeger ../jaeger-module-agent     jaeger-module-agent
 
 # Dependencies only — the project itself is NOT installed. Mochi is a
 # workspace you run from this directory, so core/ and interfaces/ are
@@ -64,6 +64,13 @@ venv/bin/pip install --quiet -r requirements.txt
 venv/bin/pip install --quiet pytest
 
 echo
+if command -v npm >/dev/null 2>&1; then
+    (cd desktop-ui && npm ci --no-audit --no-fund && npm run build)
+else
+    echo "React UI build needs Node.js/npm. After installing it: cd desktop-ui && npm ci && npm run build"
+    echo "The previous UI remains available: venv/bin/python main.py avatar-qt"
+fi
+
 echo "ready:  source venv/bin/activate && python3 main.py"
 venv/bin/python - <<'EOF'
 import importlib, os
