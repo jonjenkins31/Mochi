@@ -1,3 +1,11 @@
+> **ARCHIVED — November 26, 2026.** Mochi's role has moved to
+> [Jaeger Avatar](https://github.com/JenkinsRobotics/JaegerAvatar), which now
+> builds, tests and packages avatar packs. Every character here lives on there
+> as an `avatar/v1` pack with this repo's original folder preserved under
+> `sources/mochi/`; the performance audio and the output-screen simulation
+> (device streams, drawn LED by LED at native size) live there too.
+> This repository is read-only history.
+
 **Run Mochi:** `./run.sh` opens Mochi in its own window: the face on the stage, a chat beside it, and the agent with its voice and hearing. The first run sets up the venv. `./run.sh --help` lists the options (`--browser`, `--no-window`, `--mute`, `--no-mic`).
 
 > **Audiovisual pack 0.3.0:** all ten Mochi performances now include sound, with
