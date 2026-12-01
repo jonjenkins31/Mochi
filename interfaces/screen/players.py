@@ -32,14 +32,18 @@ class Players:
         self.most, self._popout = most, popout
         self._bodies, self._lock, self._ids = {}, threading.Lock(), itertools.count(1)
 
-    def open(self, look, size=256, fps=30):
+    def open(self, look, size=256, fps=30, params=None, adapter=None):
+        """params, adapter: for an asset whose file name is not enough (one cell of a sprite sheet: adapter "sprite",
+        params {"cell": 3, "grid": [4, 2]})."""
         if not isinstance(look, str) or not isinstance(size, int) or size not in SIZES or not isinstance(fps, int) or not 1 <= fps <= 60:
             raise PlayerError("A player needs a look, a size from 32 to 1024 and a frame rate from 1 to 60")
         with self._lock:
             if len(self._bodies) >= self.most:
                 raise PlayerError(f"{self.most} players are open, which is the most at once. Close one first.", 409)
             try:   # "asset:<path in this project>" plays one file; anything else is a look of a pack
-                body = (face.open_asset_body(look[len(ASSET):], width=size, height=size, fps=fps) if look.startswith(ASSET)
+                if (params is not None and not isinstance(params, dict)) or (adapter is not None and not isinstance(adapter, str)):
+                    raise ValueError("params is a table of values and adapter a name")
+                body = (face.open_asset_body(look[len(ASSET):], width=size, height=size, fps=fps, params=params, adapter=adapter) if look.startswith(ASSET)
                         else face.open_pack_body(look, width=size, height=size, fps=fps))
             except (ValueError, OSError) as exc:
                 raise PlayerError(str(exc)) from exc

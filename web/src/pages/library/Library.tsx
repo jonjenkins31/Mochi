@@ -13,7 +13,7 @@ export function Library({ onOpened }: { onOpened: () => void }) {
   const wear = async (l: Look) => {
     const name = `${l.pack}/${l.key}`, reply = await saveSettings({ player: { avatar: name } });
     if (reply.error) return setNote(reply.error);
-    setWorn(name); setNote(`${name} is Mochi's avatar from the next start.`);
+    setWorn(name); setNote(`${name} is Mochi's avatar from the next start. System has a Start again button.`);
   };
   return (
     <div className="library">

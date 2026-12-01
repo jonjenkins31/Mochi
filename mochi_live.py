@@ -130,6 +130,13 @@ def main():
     screen = Screen(screen_worker, {'name': manifest['name'], 'stage': url, 'voice': False, 'look': avatar or 'the pinned bundle',   # the face plays her voice
                                     'suggestions': [f"Hi {manifest['name']}!", 'Tell me a joke', 'How are you feeling?']}, players=players, avatar=device.body, settings=config, device=device).start()
     print(f"{manifest['name']} {manifest['version']}: face at {url}, window page at {screen.url}", flush=True)
+    again = threading.Event()               # set by the page (POST /app/restart): close, then start again with the saved settings
+    def restart():
+        again.set()
+        if windowed:
+            import webview
+            for window in list(webview.windows): window.destroy()   # open_window returns, and the app starts again below
+    if windowed: screen.restart = restart
     if args.browser: webbrowser.open(screen.url)
     device.start()
     print('Loading the agent (its model, voice and hearing)…', flush=True)
@@ -201,6 +208,7 @@ def main():
         if stream: stream.stop(); stream.close()
         device.close(); screen.stop()
         if log: log.close()
+    if again.is_set(): os.execv(sys.executable, [sys.executable, *sys.argv])
 
 
 if __name__ == '__main__':

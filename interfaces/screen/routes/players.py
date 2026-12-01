@@ -25,7 +25,7 @@ def answer(app, method, path, body):
         if len(parts) == 1:
             if method == "GET":
                 return 200, players.list()
-            return 200, players.open(body.get("look"), body.get("size", 256), body.get("fps", 30))
+            return 200, players.open(body.get("look"), body.get("size", 256), body.get("fps", 30), body.get("params"), body.get("adapter"))
         if method == "POST" and len(parts) == 3:
             key, action = parts[1], parts[2]
             if action == "control":

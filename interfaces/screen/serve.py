@@ -35,6 +35,7 @@ class Screen:
         ([{name, url}] added to the side panel), suggestions (starter prompts)."""
         self.worker, self.players = worker, players   # players: interfaces.screen.players.Players, or None
         self.avatar = avatar                          # the body the app wears (the agent speaks through it), or None
+        self.restart = None                           # () -> None: close and start the app again; set by a launcher that can
         self.device = device                          # jaeger_agent.body.Device: the agent, its voice and hearing; None in a check without one
         self.settings = settings if settings is not None else app_settings.load()
         self.hardware = Hardware(lambda: self.avatar.start().channel if hasattr(self.avatar, 'channel') else None,   # reading it starts the look, as any reader does

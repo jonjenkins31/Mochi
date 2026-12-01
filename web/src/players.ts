@@ -3,17 +3,8 @@ export type Look = { pack: string; key: string; name: string; format: string; ad
 export type Offers = { emotions: string[]; reactions: string[]; actions: string[] };
 export type Player = { id: string; look: string; size: number; fps: number; viewer: string; status: string; offers: Offers };
 
-/** A request that the app refused: the sentence it gave, to show as it is. */
-export class Refused extends Error {}
-
-async function call<T>(path: string, body?: object): Promise<T> {
-  let reply: Response;
-  try { reply = await fetch(path, body === undefined ? undefined : { method: 'POST', body: JSON.stringify(body) }); }
-  catch { throw new Refused('Mochi is not answering.'); }
-  const data = await reply.json().catch(() => ({}));
-  if (!reply.ok) throw new Refused(data.error ?? `The app answered ${reply.status}.`);
-  return data as T;
-}
+import { call, Refused } from './api.ts';
+export { Refused };
 
 export const looks = () => call<Look[]>('looks');
 export const players = () => call<Player[]>('players');
