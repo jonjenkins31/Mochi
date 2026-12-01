@@ -114,6 +114,7 @@ def test_an_avatar_name_resolves_to_a_pack_look():
     assert avatar_choice.resolve("mochi") == (face.AVATARS / "mochi", None)
     assert avatar_choice.body_request("vita/kin_demo", {"width": 512, "height": 512, "fps": 30, "other": 1}) == {
         "pack": face.AVATARS / "vita", "representation": "kin_demo", "width": 512, "height": 512, "fps": 30}
+    assert avatar_choice.body_request("jp01", {"width": 64, "height": 64, "fps": 30, "gpu": "webgl"})["gpu"] == "webgl"
     for bad in ("", "../mochi", "nobody", "vita/nope", "VITA"):
         with pytest.raises(ValueError):
             avatar_choice.resolve(bad)

@@ -18,6 +18,7 @@ def answer(app, method, path, body):
         channel = getattr(avatar, "channel", None)
         return 200, {"name": avatar.name, "look": app.config.get("look", ""), "offers": avatar.manifest["capabilities"] and avatar.offers,
                      "status": getattr(avatar, "status", ""), "state": {k: snapshot[k] for k in STATE},
+                     "renderer": getattr(avatar, "renderer", ""),   # what draws her: webgpu, webgl or canvas ('' for the bundle, or before her page has loaded)
                      "stream": {"width": channel.width, "height": channel.height, "fps": channel.fps} if channel else None}
     if path == "/avatar/control" and method == "POST":
         if app.avatar is None:

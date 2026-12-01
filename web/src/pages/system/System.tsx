@@ -5,7 +5,7 @@ import { call, said } from '../../api.ts';
 import '../pages.css';
 
 type Part = Record<string, string | number | boolean | null>;
-type Report = { ready: boolean; why: string; parts: Record<string, Part>; tools: number | null; context: number | null; avatar: string; can_restart: boolean };
+type Report = { renderer?: string; ready: boolean; why: string; parts: Record<string, Part>; tools: number | null; context: number | null; avatar: string; can_restart: boolean };
 const TITLES: Record<string, string> = { agent: 'Agent', voice: 'Voice', hearing: 'Hearing' };
 
 export function System() {
@@ -17,7 +17,7 @@ export function System() {
       <header><h2>System</h2><p>{r.ready ? 'The agent is ready.' : r.why || 'The agent is loading.'}</p></header>
       {note ? <p className="note" role="alert">{note}</p> : null}
       <div className="panel"><h3>Now</h3><dl>
-        <dt>Avatar</dt><dd>{r.avatar || '—'}</dd><dt>Tools</dt><dd>{r.tools ?? '—'}</dd><dt>Context</dt><dd>{r.context ? `${r.context} tokens` : '—'}</dd></dl></div>
+        <dt>Avatar</dt><dd>{r.avatar || '—'}</dd><dt>Drawn with</dt><dd>{r.renderer || '—'}</dd><dt>Tools</dt><dd>{r.tools ?? '—'}</dd><dt>Context</dt><dd>{r.context ? `${r.context} tokens` : '—'}</dd></dl></div>
       {Object.entries(r.parts).map(([name, part]) => (
         <div className="panel" key={name}><h3>{TITLES[name] ?? name}</h3><dl>{Object.entries(part).map(([k, v]) => <><dt key={k}>{k.replaceAll('_', ' ')}</dt><dd key={k + 'v'}>{String(v)}</dd></>)}</dl></div>))}
       <div className="panel"><h3>Start again</h3>

@@ -27,7 +27,8 @@ def resolve(name: str) -> tuple[Path, str | None]:
 def body_request(name: str, stream: dict) -> dict:
     """stream: width, height, fps, as the app's config gives them ([config.stream])."""
     folder, look = resolve(name)
-    return {"pack": folder, "representation": look, **{k: int(stream[k]) for k in ("width", "height", "fps") if k in stream}}
+    return {"pack": folder, "representation": look, **{k: int(stream[k]) for k in ("width", "height", "fps") if k in stream},
+            **({"gpu": stream["gpu"]} if stream.get("gpu") else {})}
 
 
 def who(name: str) -> str:

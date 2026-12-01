@@ -58,8 +58,11 @@ move into Jaeger Agent, so every robot gets them. That move is not done.
 - No physical panel has been driven. The serial driver speaks JP01's matrix frame command and was run only in dry mode.
 - The avatar changes by starting the app again (System → Start again), not while it runs.
 - A pack look's mouth opens with the voice but has no vowel shapes.
-- The renderers draw with WebGL. Moving them to WebGPU is not started: two of them are hand-written WebGL and
-  would be rewritten, not switched.
+- WebGPU draws the KIN looks only (JP01 and its face packs, Momo, Vita's KIN look, Mochi's 3D look, and the screen
+  looks worn on them): 11 of the 61 live looks. The 33 LED and study looks are 2D drawings with no GPU renderer to
+  change. The other 17 (Vita's main VRM look, the eleven `nori-3d` bodies, the four anime looks) are three
+  hand-written WebGL shader pipelines, about 2,100 lines, and need rewriting for WebGPU; they draw with WebGL.
+  Under WebGPU the robots' screen glow is paler than under WebGL (`[config.stream] gpu = "webgl"` gives the old colours).
 - The old Qt app was removed on November 30, 2026, and some of what it did was not rebuilt: the multi-track show
   timeline and MP4 export, the node-graph view of motion scripts, the sprite and character editors (packs are made
   in Jaeger Avatar), the tic-tac-toe game pane, the camera preview, and picking the hearing and voice pipelines in

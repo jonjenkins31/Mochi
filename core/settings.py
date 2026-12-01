@@ -18,7 +18,7 @@ number = lambda low, high: lambda v: isinstance(v, (int, float)) and not isinsta
 # What may be changed, and what a value must be.
 ALLOWED = {
     "player": {"avatar": lambda v: isinstance(v, str) and len(v) <= 80},
-    "stream": {"width": whole(32, 1024), "height": whole(32, 1024), "fps": whole(1, 60)},
+    "stream": {"width": whole(32, 1024), "height": whole(32, 1024), "fps": whole(1, 60), "gpu": lambda v: v in ("webgpu", "webgl")},
     "players": {"most": whole(1, 8)},
     "panel": {"width": whole(1, 1024), "height": whole(1, 1024), "fps": whole(1, 60), "brightness": number(0, 1),
               "gamma": number(0.5, 4), "order": lambda v: v in ORDERS, "rotate": lambda v: v in (0, 90, 180, 270),

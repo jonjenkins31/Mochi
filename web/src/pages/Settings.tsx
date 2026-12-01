@@ -42,6 +42,7 @@ export function Settings({ health }: { health: Health | null }) {
           <Field label="Width" value={s.stream.width ?? 512} min={32} max={1024} onChange={v => change('stream', 'width', v, true)} />
           <Field label="Height" value={s.stream.height ?? 512} min={32} max={1024} onChange={v => change('stream', 'height', v, true)} />
           <Field label="Frames a second" value={s.stream.fps ?? 30} min={1} max={60} onChange={v => change('stream', 'fps', v, true)} />
+          <label>3D drawn with<select value={s.stream.gpu ?? 'webgpu'} onChange={e => change('stream', 'gpu', e.target.value, true)}><option value="webgpu">WebGPU</option><option value="webgl">WebGL</option></select><small>WebGPU falls back to WebGL where it is missing</small></label>
         </div></section>
       <section><h3>Avatar and players</h3>
         <div className="fields">

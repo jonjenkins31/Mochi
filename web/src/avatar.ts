@@ -1,7 +1,7 @@
 // The avatar on stage and the app's settings, through the screen's own server (interfaces/screen/avatar_routes.py).
 import type { Offers } from './players.ts';
 
-export type Stream = { width: number; height: number; fps: number };
+export type Stream = { width: number; height: number; fps: number; gpu?: string };
 export type Avatar = { name: string; look: string; offers: Offers; status: string; stream: Stream | null;
   state: { emotion?: string; reaction?: string; act?: string; speaking?: boolean; jaw?: number; gaze?: number[] } };
 export type Panel = { width: number; height: number; fps: number; brightness: number; gamma: number; order: string; rotate: number; flip: boolean };

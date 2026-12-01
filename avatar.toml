@@ -13,6 +13,9 @@ avatar = ""
 width = 512
 height = 512
 fps = 30
+# What draws a 3D look: "webgpu" (used where the machine has it, WebGL otherwise) or "webgl" to keep to WebGL.
+# The robots' screen glow is paler under WebGPU than under WebGL; "webgl" gives the older colours.
+gpu = "webgpu"
 
 [config.players]
 # Virtual players open at once (the Outputs page). Each live look is a hidden browser on the GPU.
