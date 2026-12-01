@@ -1,4 +1,4 @@
-// Editors: motion scripts, scenes, character manifests and bitmaps. A file is checked by the reader that will play
+// Editors: motion scripts, scenes and bitmaps. A file is checked by the reader that will play
 // it; one that does not pass is not saved. Play opens it in a virtual player (a scene is performed by the avatar).
 import { useEffect, useState } from 'react';
 import { call, said } from '../../api.ts';
@@ -33,7 +33,7 @@ export function Editors({ go }: { go: (id: string) => void }) {
   const kinds = [...new Set([...Object.keys(NEW), ...files.map(f => f.kind)])], bitmap = open?.kind === 'bitmap' ? readBitmap(text) : null;
   return (
     <div className="tool-page">
-      <header><h2>Editors</h2><p>Motion scripts, scenes, character manifests and bitmaps. Each is checked by the reader that plays it before it is saved.</p></header>
+      <header><h2>Editors</h2><p>Motion scripts, scenes and bitmaps. Each is checked by the reader that plays it before it is saved.</p></header>
       <div className="chips">{kinds.map(k => <button key={k} className={k === kind ? 'on' : ''} onClick={() => setKind(k)}>{k} · {files.filter(f => f.kind === k).length}</button>)}</div>
       <div className="split">
         <div className="panel">
@@ -49,7 +49,7 @@ export function Editors({ go }: { go: (id: string) => void }) {
           <div className="row" style={{ marginTop: 10 }}>
             <button className="ghost" onClick={check}>Check</button>
             <button className="primary" disabled={text === saved} onClick={save}>Save</button>
-            {open.kind !== 'character' ? <button className="ghost" onClick={play}>{open.kind === 'scene' ? 'Perform' : 'Play'}</button> : null}
+            <button className="ghost" onClick={play}>{open.kind === 'scene' ? 'Perform' : 'Play'}</button>
           </div>
         </div> : <p className="panel">Choose a file, or name a new one.</p>}
       </div>

@@ -1,4 +1,5 @@
-"""The text files a person edits in the app: motion scripts, scenes, character manifests and bitmaps.
+"""The text files a person edits in the app: motion scripts, scenes and bitmaps. (Avatar packs are made in Jaeger
+Avatar and copied here unchanged; they are not edited in this app.)
 
     editable()            [{path, kind}]            what may be opened
     read(path)            its text
@@ -14,8 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 #: glob -> kind. Order is the order the page lists them in.
-PLACES = {"assets/mscripts/*.mscript": "mscript", "scenes/*.mscript": "mscript", "scenes/*.scene": "scene",
-          "characters/*/mscripts/*.mscript": "mscript", "characters/*/character.yaml": "character", "assets/bitmaps/*.json": "bitmap"}
+PLACES = {"assets/mscripts/*.mscript": "mscript", "scenes/*.mscript": "mscript", "scenes/*.scene": "scene", "assets/bitmaps/*.json": "bitmap"}
 NEW_IN = {"assets/mscripts": (".mscript",), "assets/bitmaps": (".json",), "scenes": (".mscript", ".scene")}
 LARGEST = 200_000
 
@@ -56,10 +56,6 @@ def check(relative, text):
                 return 'A bitmap is {"type": "monochrome_packed", "width", "height", "data"}'
             if not isinstance(rows, list) or len(rows) != per_row * h or not all(isinstance(b, int) and 0 <= b <= 255 for b in rows):
                 return f"A {w} x {h} bitmap has {per_row * h} bytes of data, each 0 to 255"
-        elif kind == "character":
-            import yaml
-            from jaeger_animation.characters import character_from_data
-            character_from_data((ROOT / relative).parent, yaml.safe_load(text) or {}, relative)
         elif kind == "mscript":
             from jaeger_animation.procedural.mscript_engine import MscriptScript
             with tempfile.TemporaryDirectory(dir=ROOT / ".mochi") as scratch:       # the parser reads a file; resources resolve from the project

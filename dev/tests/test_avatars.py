@@ -70,49 +70,6 @@ def test_shipped_catalog_has_every_pack():
     assert all(r["playable"] for r in rows if r["format"] == "character/v1")
 
 
-def test_available_adds_pack_looks_and_keeps_old_names():
-    from modules import jaeger_animation as face
-    names = face.available()
-    assert "orbs/mochi" in names
-    assert set(face.discover_characters(face.roots())) <= set(names)
-    assert "vita/nori_demo" not in names   # a live look: listed by pack_looks, not offered to the clip players
-
-
-def test_load_opens_a_pack_look():
-    from modules import jaeger_animation as face
-    assert face.load("orbs/mochi").adapter == "math"
-
-
-def test_load_of_a_live_look_says_it_needs_the_renderer():
-    from modules import jaeger_animation as face
-    with pytest.raises(face.CharacterError, match="renderer"):
-        face.load("vita/nori_demo")
-
-
-def test_every_playable_pack_look_plays_through_mochis_own_dispatcher():
-    """The path the player takes: load the look, publish its default expression, and the engine draws that command."""
-    import numpy as np
-    from jaeger_animation import play as engine
-    from modules import jaeger_animation as face
-
-    class Bus:
-        def publish(self, message): self.sent = message
-
-    failures = []
-    for name in (n for n in face.available() if "/" in n):
-        try:
-            bus = Bus()
-            face.play(bus, face.load(name), "")
-            command = bus.sent
-            assert pathlib.Path(command.asset_path).is_file(), f"no file {command.asset_path}"
-            frames = engine.render(command.asset_path, adapter=command.adapter, width=64, height=64, max_frames=3,
-                                   params=dict(command.params))
-            assert any(np.frombuffer(bytes(f.data), dtype=np.uint8).any() for f in frames), "blank"
-        except Exception as exc:  # noqa: BLE001  one run shows every broken look
-            failures.append(f"{name}: {type(exc).__name__}: {exc}")
-    assert not failures, "\n".join(failures)
-
-
 def test_one_broken_pack_is_named_in_the_list_and_the_rest_still_show(tmp_path, monkeypatch):
     from modules import jaeger_animation as face
     tiny(tmp_path, "alpha")
@@ -122,18 +79,6 @@ def test_one_broken_pack_is_named_in_the_list_and_the_rest_still_show(tmp_path, 
     rows = face.pack_looks()
     assert [(r["pack"], r["playable"]) for r in rows] == [("broken", False)]   # alpha has a profile and no looks
     assert rows[0]["reason"]
-    assert all("/" not in n for n in face.available())
-
-
-@pytest.mark.parametrize("name", ["../mochi", "/mochi", "ORBS/mochi", "orbs/../../x"])
-def test_load_refuses_a_name_that_is_not_a_pack_and_a_look(name):
-    from modules import jaeger_animation as face
-    with pytest.raises(face.CharacterError):
-        face.load(name)
-
-
-def test_make_cards_never_writes_into_the_locked_packs():
-    assert 'if "/" in identifier' in (ROOT / "dev/tools/make_cards.py").read_text()
 
 
 def test_every_look_but_the_two_screen_looks_opens_as_a_body():

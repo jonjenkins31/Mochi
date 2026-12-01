@@ -65,13 +65,12 @@ venv/bin/pip install --quiet pytest
 
 echo
 if command -v npm >/dev/null 2>&1; then
-    (cd desktop-ui && npm ci --no-audit --no-fund && npm run build)
+    (cd web && npm ci --no-audit --no-fund && npm run build)     # the screen, built into interfaces/screen/screen
 else
-    echo "React UI build needs Node.js/npm. After installing it: cd desktop-ui && npm ci && npm run build"
-    echo "The previous UI remains available: venv/bin/python main.py avatar-qt"
+    echo "Rebuilding the screen needs Node.js/npm (cd web && npm ci && npm run build). The built screen in the repository is used meanwhile."
 fi
 
-echo "ready:  source venv/bin/activate && python3 main.py"
+echo "ready:  ./run.sh"
 venv/bin/python - <<'EOF'
 import importlib, os
 # Same switch main() sets: importing jaeger_agent registers ~96 tools,

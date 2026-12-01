@@ -15,8 +15,6 @@
 # only as a fallback. See install_jaeger() there.
 
 # ── the window ───────────────────────────────────────────────────
-# PySide6 is the ecosystem's standard cross-platform GUI toolkit.
-pyside6>=6.5
 
 # Reading character.yaml.
 pyyaml>=6.0

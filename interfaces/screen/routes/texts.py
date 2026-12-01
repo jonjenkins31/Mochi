@@ -1,4 +1,4 @@
-"""The editors' files (core/texts.py): motion scripts, scenes, character manifests, bitmaps.
+"""The editors' files (core/texts.py): motion scripts, scenes, bitmaps.
 
     GET  /texts                      [{path, kind}]
     GET  /texts/file?path=           {path, kind, text}

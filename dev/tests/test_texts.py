@@ -24,11 +24,11 @@ def post(path, body):
 
 def test_editable_lists_the_four_kinds():
     kinds = {row["kind"] for row in texts.editable()}
-    assert kinds == {"mscript", "scene", "character", "bitmap"}
+    assert kinds == {"mscript", "scene", "bitmap"}
     assert {"path": "assets/mscripts/demo_wink.mscript", "kind": "mscript"} in texts.editable()
 
 
-@pytest.mark.parametrize("path", ["../README.md", "/etc/passwd", "main.py", "assets/math/rainbow.py", "avatars/vita/avatar.yaml", "characters/mochi/../../main.py", "", None, "assets/mscripts/deep/x.mscript"])
+@pytest.mark.parametrize("path", ["../README.md", "/etc/passwd", "main.py", "assets/math/rainbow.py", "avatars/vita/avatar.yaml", "assets/mscripts/../../main.py", "", None, "assets/mscripts/deep/x.mscript"])
 def test_a_path_that_is_not_an_editors_file_is_refused(path):
     with pytest.raises(ValueError):
         texts.read(path)
@@ -60,8 +60,8 @@ def test_an_unsound_file_is_not_saved_and_a_sound_one_is(tmp_path, monkeypatch):
     good = json.dumps({"type": "monochrome_packed", "width": 4, "height": 1, "data": [240]})
     texts.write("assets/bitmaps/new.json", good)
     assert texts.read("assets/bitmaps/new.json") == good
-    with pytest.raises(ValueError, match="New files"):
-        texts.write("characters/nobody/character.yaml", "x: 1")
+    with pytest.raises(ValueError):
+        texts.write("avatars/vita/avatar.yaml", "x: 1")
 
 
 def test_the_routes():
