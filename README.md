@@ -6,7 +6,7 @@ hardware. Mochi is thin on purpose. What every robot needs comes from modules; M
 > **Jaeger ecosystem identity**
 > ID: `org.jenkinsrobotics.app.mochi` · Type: **application** · Role: hardware-robot template and avatar test bench
 
-Status as of November 30, 2026. Everything under "Works" was run that day; "Not done" is not built.
+Updated December 1, 2026: the shared launcher and screen now live in Jaeger Agent. Robot-specific assets and bindings stay here. See `dev/docs/reality/STATUS.md`.
 
 ## Run
 
@@ -29,19 +29,18 @@ venv/bin/python dev/tools/show_look.py jp01 --size 64  # one look's stream in a 
 | Reading packs, drawing every look, the video and audio streams | `jaeger-module-animation` |
 | Converting the stream for a real panel, panel drivers | `jaeger-module-hardware` |
 | Avatar packs (authored in Jaeger Avatar, copied here unchanged) | `avatars/`, locked by `avatars.lock.json` |
-| Mochi's own: its screen, settings, which avatar it wears, its assets | this repository |
+| Launcher, Nexus pages, screen server, settings/editor code, players | `jaeger-module-agent` |
+| Robot manifest, assets, scenes, calibration values and engine binding | this repository |
 
-The screen (`web/`, served by `interfaces/screen/`) and the launcher (`mochi_live.py`) are generic and are meant to
-move into Jaeger Agent, so every robot gets them. That move is not done.
+The moved screen and launcher copies have been removed. `run.sh` calls `jaeger_agent.body.launcher` with this project’s root, settings folder and `modules.jaeger_animation` binding. Agent’s packaged Nexus UI is served by the same guarded HTTP implementation as its Operator app.
 
 ## Works
 
 - **Every avatar pack.** All 57 packs are in `avatars/` (`dev/tools/sync_avatars.py` copies them from Jaeger Avatar;
   a test fails if the copy is edited). The engine draws all 109 looks: clip looks, 2D and 3D rigs, and the two
   screen looks worn by a screen body.
-- **Any look as the avatar.** `--avatar PACK[/LOOK]`, or choose one in the Avatar library and press Start again on
-  the System page. Who she is and her voice come from her pack. Without `--avatar` Mochi wears its pinned bundle
-  (`avatar.lock.json`), whose mouth has vowel shapes a pack look does not get yet.
+- **Any look as the avatar.** `--avatar PACK[/LOOK]`, or choose Wear in the Avatar library while the primary agent keeps running. Who she is and her voice come from her pack. Without `--avatar` Mochi wears its pinned bundle
+  (`avatar.lock.json`), retained as this robot’s existing manifest choice; pack looks now receive vowel shapes too.
 - **The full agent.** Jaeger Agent starts with every tool (107); `--tools short` gives its 22-tool core list.
 - **One stream.** The stage, a virtual player and a hardware panel all read the same kind of stream. Its size and
   rate are settings (`[config.stream]` in `avatar.toml`). Her voice is a stream beside it.
@@ -56,8 +55,6 @@ move into Jaeger Agent, so every robot gets them. That move is not done.
 ## Not done
 
 - No physical panel has been driven. The serial driver speaks JP01's matrix frame command and was run only in dry mode.
-- The avatar changes by starting the app again (System → Start again), not while it runs.
-- A pack look's mouth opens with the voice but has no vowel shapes.
 - WebGPU draws the KIN looks only (JP01 and its face packs, Momo, Vita's KIN look, Mochi's 3D look, and the screen
   looks worn on them): 11 of the 61 live looks. The 33 LED and study looks are 2D drawings with no GPU renderer to
   change. The other 17 (Vita's main VRM look, the eleven `nori-3d` bodies, the four anime looks) are three
@@ -73,15 +70,12 @@ move into Jaeger Agent, so every robot gets them. That move is not done.
 ## Layout
 
 ```
-mochi_live.py        the launcher: the agent in a body, the screen, the players
+main.py / run.sh     invoke Jaeger Agent's shared robot launcher
 avatar.toml          settings ([config.player], [config.stream], [config.players], [config.panel])
-avatars/             every avatar pack, copied from Jaeger Avatar; never edited here
-assets/ scenes/      Mochi's own files the engine plays
-core/                settings, which avatar is worn, which files the editors may touch
-modules/             the one binding to the animation engine
-interfaces/screen/   the screen's server; routes/<subject>.py adds routes
-web/                 the screen's source (React); src/pages/<id>/page.tsx adds a page
-dev/docs/            the design and plans of November 30, 2026; older documents describe the removed app
+avatars/             packs copied from Jaeger Avatar; never edited here
+assets/ scenes/      this robot's files the engine plays
+modules/             this robot's binding to the animation engine
+dev/docs/            design, handoff and current integration status
 ```
 
-Tests: `venv/bin/python -m pytest -q` and `cd web && npm test`.
+Robot tests: `venv/bin/python -m pytest -q`. The screen/guard/player/editor tests moved with their code to Jaeger Agent (`tests/robot_screen` and `ui/src/robot`). There is no separate web build in this repository now.

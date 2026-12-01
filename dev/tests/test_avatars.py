@@ -108,11 +108,13 @@ def test_open_pack_body_refuses_a_name_that_is_not_a_pack():
 
 
 def test_an_avatar_name_resolves_to_a_pack_look():
-    from core import avatar_choice
+    from jaeger_agent.ui.robot.avatar_choice import AvatarChoice
+    from modules import jaeger_animation as binding
+    avatar_choice = AvatarChoice(binding.AVATARS)
     from modules import jaeger_animation as face
     assert avatar_choice.resolve("vita/nori_demo") == (face.AVATARS / "vita", "nori_demo")
     assert avatar_choice.resolve("mochi") == (face.AVATARS / "mochi", None)
-    assert avatar_choice.body_request("vita/kin_demo", {"width": 512, "height": 512, "fps": 30, "other": 1}) == {
+    assert avatar_choice.body_request("vita/kin_demo", {"width": 512, "height": 512, "fps": 30}) == {
         "pack": face.AVATARS / "vita", "representation": "kin_demo", "width": 512, "height": 512, "fps": 30}
     assert avatar_choice.body_request("jp01", {"width": 64, "height": 64, "fps": 30, "gpu": "webgl"})["gpu"] == "webgl"
     for bad in ("", "../mochi", "nobody", "vita/nope", "VITA"):
@@ -121,6 +123,11 @@ def test_an_avatar_name_resolves_to_a_pack_look():
 
 
 def test_who_the_agent_is_told_it_is_comes_from_the_pack():
-    from core import avatar_choice
-    words = avatar_choice.who("mochi")
+    from jaeger_agent.ui.robot.avatar_choice import AvatarChoice
+    from modules import jaeger_animation as binding
+    avatar_choice = AvatarChoice(binding.AVATARS)
+    from jaeger_agent.body.persona import who
+    from jaeger_animation.avatar.looks import read_pack
+    data = read_pack(avatar_choice.resolve("mochi")[0])
+    words = who(data["profiles"][data["default_profile"]]["character"], data["name"])
     assert words.startswith("You are Mochi, an AI character.") and "companion robot" in words

@@ -1,5 +1,7 @@
 # What to move from Mochi into Jaeger Agent
 
+**Implemented December 1, 2026 on dev.** This document is the original handoff; current ownership and verification are in `reality/STATUS.md` and Jaeger Agent’s `docs/mochi_import.md`.
+
 December 1, 2026. For whoever updates `jaeger-module-agent` so that an agentic avatar is turnkey from Jaeger Agent
 itself. Mochi commit `dev` at the time of writing; paths are in `~/GITHUB/Mochi` unless they name another repo.
 

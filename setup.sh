@@ -29,15 +29,18 @@ venv/bin/pip install --quiet --upgrade pip
 # every `from jaeger_os...` import shows unresolved in the editor while
 # working perfectly when you run it. compat writes a plain path
 # instead, which static analysis reads.
-install_jaeger() {          # $1 = sibling dir   $2 = repo name
-  if [ -d "$1" ]; then
-    echo "  $2  <- $1 (editable)"
-    venv/bin/pip install --quiet -e "$1" \
+install_jaeger() {          # $1 sibling dir, $2 repo, $3 optional Agent extras, $4 ref (dev by default)
+  local checkout="$1" ref="${4:-dev}" source
+  [ ! -d "$checkout/.worktrees/dev" ] || checkout="$checkout/.worktrees/dev"
+  if [ -d "$checkout" ]; then
+    echo "  $2  <- $checkout (editable)"
+    venv/bin/pip install --quiet -e "$checkout${3:-}" \
       --config-settings editable_mode=compat
   else
-    echo "  $2  <- github @master"
-    venv/bin/pip install --quiet \
-      "git+https://github.com/JenkinsRobotics/$2@master"
+    echo "  $2  <- github @$ref"
+    source="git+https://github.com/JenkinsRobotics/$2@$ref"
+    [ -z "${3:-}" ] || source="jaeger-agent$3 @ $source"
+    venv/bin/pip install --quiet "$source"
   fi
 }
 
@@ -47,7 +50,7 @@ install_jaeger() {          # $1 = sibling dir   $2 = repo name
 # face, speech, hearing, and mind. JaegerAI is intentionally not part of this
 # setup; it does not yet expose the same Mochi module contract as these
 # providers.
-install_jaeger ../JaegerOS         JaegerOS
+install_jaeger ../JaegerOS         JaegerOS "" master
 install_jaeger ../jaeger-module-animation jaeger-module-animation
 install_jaeger ../jaeger-module-kokoro    jaeger-module-kokoro
 install_jaeger ../jaeger-module-hardware  jaeger-module-hardware
@@ -56,20 +59,16 @@ install_jaeger ../jaeger-module-whisper   jaeger-module-whisper
 # helper works for both the sibling checkout and the URL fallback.
 # llama-cpp-python rides along as a BASE dependency: the brain runs on this
 # machine with no server and no API key.
-install_jaeger ../jaeger-module-agent     jaeger-module-agent
+install_jaeger ../jaeger-module-agent     jaeger-module-agent "[desktop,browser]"
 
-# Dependencies only — the project itself is NOT installed. Mochi is a
-# workspace you run from this directory, so core/ and interfaces/ are
-# found on sys.path rather than in site-packages.
+# Dependencies only — the robot project is a workspace, not a package.
+# The shared launcher receives this root and its modules/ binding explicitly.
 venv/bin/pip install --quiet -r requirements.txt
 venv/bin/pip install --quiet pytest
 
-echo
-if command -v npm >/dev/null 2>&1; then
-    (cd web && npm ci --no-audit --no-fund && npm run build)     # the screen, built into interfaces/screen/screen
-else
-    echo "Rebuilding the screen needs Node.js/npm (cd web && npm ci && npm run build). The built screen in the repository is used meanwhile."
-fi
+# The shared Nexus UI is built and packaged by Jaeger Agent.
+# Renderer-only live pack views use Playwright's matching Chromium build.
+venv/bin/python -m playwright install chromium
 
 echo "ready:  ./run.sh"
 venv/bin/python - <<'EOF'

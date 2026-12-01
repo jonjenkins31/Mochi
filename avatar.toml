@@ -1,14 +1,14 @@
-# Mochi's settings. Each [config.*] table is read by core/settings.py; what the Settings page changes is kept in
+# Mochi's settings. Each [config.*] table is read by Jaeger Agent; what the Settings page changes is kept in
 # .mochi/settings.json and laid over these. The agent, its voice and its hearing are Jaeger Agent's own and are
-# chosen by mochi_live.py's flags, not here.
+# chosen by run.sh flags, not here.
 
 [config.player]
 # The avatar Mochi wears: "<pack>" or "<pack>/<look>" from avatars/ (dev/tools/show_look.py --list). Empty wears
-# the pinned bundle (avatar.lock.json), whose mouth has the vowel shapes a pack look does not get from the engine yet.
+# the pinned bundle (avatar.lock.json). Pack looks now receive vowel shapes from the engine.
 avatar = ""
 
 [config.stream]
-# The avatar's video stream when it is worn from a pack (mochi_live.py --avatar): its size and rate. The stage and
+# The avatar's video stream when it is worn from a pack (run.sh --avatar): its size and rate. The stage and
 # a hardware display read this one stream; a display converts it to its own panel. Smaller is less to draw and move.
 width = 512
 height = 512

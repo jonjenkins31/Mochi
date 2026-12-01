@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from interfaces.screen.window import open_window   # noqa: E402
+from jaeger_agent.ui.window import open_window   # noqa: E402
 from modules import jaeger_animation as face       # noqa: E402
 
 parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
