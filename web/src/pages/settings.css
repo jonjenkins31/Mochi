@@ -1,0 +1,9 @@
+.settings section { margin-top: 18px; padding: 14px 16px; background: var(--aether-color-bg-panel); border: 1px solid var(--aether-color-border-subtle); border-radius: var(--aether-radius-panel); }
+.settings h3 { margin: 0 0 4px; font-size: 15px; }
+.settings p { margin: 0 0 12px; }
+.settings .fields { display: flex; flex-wrap: wrap; gap: 14px; }
+.settings label { display: grid; gap: 4px; font-size: 12px; color: var(--aether-color-text-dim); }
+.settings input, .settings select { width: 150px; padding: 7px 10px; font: inherit; color: var(--aether-color-text); background: var(--aether-color-bg-app); border: 1px solid var(--aether-color-border-control); border-radius: var(--aether-radius-button); }
+.settings label small { font-size: 11px; }
+.settings dl { display: grid; grid-template-columns: 90px 1fr; gap: 4px 10px; margin: 0 0 10px; }
+.settings dt { color: var(--aether-color-text-dim); } .settings dd { margin: 0; }

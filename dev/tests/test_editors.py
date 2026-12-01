@@ -1493,6 +1493,8 @@ def test_every_pack_gets_a_tile():
     # are engine-only data get a rendered card.png from make_cards.py.
     from interfaces.player import _roster
     for identifier, _label, root in _roster():
+        if "/" in identifier:   # an avatar pack's look: its art is whatever the pack ships, and avatars/ is never written to
+            continue
         found = card_for(root)
         assert found is not None and found.is_file(), f"{identifier} has no tile"
 
@@ -1513,7 +1515,8 @@ def test_the_cards_key_on_the_id_the_rest_of_the_app_uses():
     assert ids == animation.available()
     assert "cat" in ids and "Cyber Cat" not in ids
     for identifier, label, folder in _roster():
-        assert (folder / "character.yaml").is_file(), identifier
+        # A look of an avatar pack ("orbs/mochi") is described by the pack's avatar.yaml, not a character.yaml.
+        assert "/" in identifier or (folder / "character.yaml").is_file(), identifier
         assert label, identifier
 
 
@@ -3847,7 +3850,8 @@ def test_every_installed_pack_actually_loads():
     for name in names:
         character = animation.load(name)
         assert character.default_expression in character.expressions, name
-        assert (pathlib.Path(character.root) / "mscripts").is_dir(), name
+        # The folders in characters/ all carry scripts; an avatar pack's look ("orbs/mochi") need not.
+        assert "/" in name or (pathlib.Path(character.root) / "mscripts").is_dir(), name
 
 
 def test_saving_a_show_keeps_the_parts_the_editor_does_not_show(tmp_path,

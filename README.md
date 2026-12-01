@@ -1,10 +1,53 @@
-> **ARCHIVED — November 26, 2026.** Mochi's role has moved to
-> [Jaeger Avatar](https://github.com/JenkinsRobotics/JaegerAvatar), which now
-> builds, tests and packages avatar packs. Every character here lives on there
-> as an `avatar/v1` pack with this repo's original folder preserved under
-> `sources/mochi/`; the performance audio and the output-screen simulation
-> (device streams, drawn LED by LED at native size) live there too.
-> This repository is read-only history.
+> **Mochi is the hardware-robot template (November 30, 2026).** It is the
+> foundation for building a robot on the Jaeger stack and the place every
+> avatar pack is tested on real hardware. The November 26 archive notice is
+> withdrawn. Design: [dev/docs/20261130_hardware_template_design.md](dev/docs/20261130_hardware_template_design.md).
+>
+> **Works today:** Mochi ships all 57 avatar packs in `avatars/` (copied from
+> [Jaeger Avatar](https://github.com/JenkinsRobotics/JaegerAvatar), where packs
+> are made, by `dev/tools/sync_avatars.py`). The animation engine
+> (`jaeger-module-animation`) reads a pack folder directly and draws any of its
+> looks into one video stream, at the size and frame rate the reader asks for:
+> the 48 clip-style looks (images, sprites, GIFs, video, bitmaps, math) with its
+> clip players, and the 59 live looks (2D and 3D rigs) with its renderer page
+> on this machine's GPU. `venv/bin/python dev/tools/show_look.py vita/nori_demo`
+> shows one in a window (`--list` names all 107; `--size 64` for a small panel).
+> The clip-style looks are also in the older Qt app's pickers as `<pack>/<look>`.
+>
+> **Any pack as Mochi's avatar:** `./run.sh --avatar vita/nori_demo` (or
+> `[config.player] avatar` in `avatar.toml`) wears that look with the agent
+> speaking through it: who she is and her voice come from her pack, and the
+> stage reads the same stream a hardware display would (`[config.stream]`
+> sets its size and rate). Checked November 30 with the real agent: Vita
+> answered in character, her mouth moved and the agent set her feeling.
+> Without `--avatar` Mochi still wears its pinned bundle, whose mouth has
+> vowel shapes that a pack look does not get from the engine yet.
+>
+> **Virtual players:** the Outputs page opens up to four looks side by side,
+> each on a body and stream of its own, with a button for every emotion,
+> reaction and action the look offers, and Pop out for a window of its own.
+> A player cannot change the avatar: a test holds that.
+>
+> **Home, library, settings and the hardware output:** under the stage are
+> the avatar's state and a button for every emotion and action she offers.
+> The Avatar library lists all 57 packs; a look can be played in a virtual
+> player or chosen as the avatar for the next start. `GET /hardware/stream`
+> is the avatar's stream converted for a real panel (`hardware/panel.py`:
+> size, brightness, gamma, colour order), shown on the Outputs page and
+> calibrated on the Settings page while the app runs. No physical panel has
+> been driven from it yet.
+>
+> **The agent has every tool:** `./run.sh` starts Jaeger Agent with its full
+> tool set (107 tools, November 30; `--tools short` for the 22-tool core
+> list, which loads about 30 s sooner).
+>
+> **Planned, not built:** a driver that puts the hardware stream on a
+> physical panel; the audio stream beside the video; changing the avatar
+> while the app runs; the 2 screen looks; the older Qt tools (the editors,
+> show and timeline, modules, voice, hearing, vision) in the new UI; the
+> renderers on WebGPU (they draw with WebGL today); moving what every robot
+> needs (this screen, its server, the players, the hardware conversion) out
+> of Mochi into Jaeger Agent and a hardware module.
 
 **Run Mochi:** `./run.sh` opens Mochi in its own window: the face on the stage, a chat beside it, and the agent with its voice and hearing. The first run sets up the venv. `./run.sh --help` lists the options (`--browser`, `--no-window`, `--mute`, `--no-mic`).
 

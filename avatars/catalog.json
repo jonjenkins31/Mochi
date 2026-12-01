@@ -1,0 +1,458 @@
+{
+  "schema": "avatar-catalog/v1",
+  "avatars": [
+    {
+      "avatar": "ace",
+      "name": "Ace",
+      "manifest": "ace/avatar.yaml",
+      "sources": [
+        "nori_demo"
+      ]
+    },
+    {
+      "avatar": "anakin_skywalker",
+      "name": "Anakin Skywalker",
+      "manifest": "anakin_skywalker/avatar.yaml",
+      "sources": [
+        "jaeger_ai"
+      ]
+    },
+    {
+      "avatar": "assistant",
+      "name": "Assistant",
+      "manifest": "assistant/avatar.yaml",
+      "sources": [
+        "jaeger_agent",
+        "jaeger_ai",
+        "jaeger_ai_canvas_experiment",
+        "jaeger_ai_shapes_experiment",
+        "jaeger_ai_vrm_experiment"
+      ]
+    },
+    {
+      "avatar": "aster",
+      "name": "Aster",
+      "manifest": "aster/avatar.yaml",
+      "sources": [
+        "kin_demo"
+      ]
+    },
+    {
+      "avatar": "atlas",
+      "name": "Atlas (Portrait prototype)",
+      "manifest": "atlas/avatar.yaml",
+      "sources": [
+        "jaeger_ai_ui"
+      ]
+    },
+    {
+      "avatar": "bender",
+      "name": "Bender",
+      "manifest": "bender/avatar.yaml",
+      "sources": [
+        "jaeger_ai"
+      ]
+    },
+    {
+      "avatar": "bitmap_man",
+      "name": "Bitmap Man",
+      "manifest": "bitmap_man/avatar.yaml",
+      "sources": [
+        "mochi"
+      ]
+    },
+    {
+      "avatar": "bo",
+      "name": "Bo",
+      "manifest": "bo/avatar.yaml",
+      "sources": [
+        "nori_demo"
+      ]
+    },
+    {
+      "avatar": "cat",
+      "name": "Cat",
+      "manifest": "cat/avatar.yaml",
+      "sources": [
+        "mochi"
+      ]
+    },
+    {
+      "avatar": "clanker",
+      "name": "Clanker",
+      "manifest": "clanker/avatar.yaml",
+      "sources": [
+        "jaeger_ai"
+      ]
+    },
+    {
+      "avatar": "crazy_eyes",
+      "name": "Crazy Eyes",
+      "manifest": "crazy_eyes/avatar.yaml",
+      "sources": [
+        "mochi"
+      ]
+    },
+    {
+      "avatar": "daft_punk_1",
+      "name": "Daft Punk 1",
+      "manifest": "daft_punk_1/avatar.yaml",
+      "sources": [
+        "mochi"
+      ]
+    },
+    {
+      "avatar": "daft_punk_2",
+      "name": "Daft Punk 2",
+      "manifest": "daft_punk_2/avatar.yaml",
+      "sources": [
+        "mochi"
+      ]
+    },
+    {
+      "avatar": "deborahbot",
+      "name": "Deborahbot 5000",
+      "manifest": "deborahbot/avatar.yaml",
+      "sources": [
+        "mochi"
+      ]
+    },
+    {
+      "avatar": "emotes",
+      "name": "Emotes",
+      "manifest": "emotes/avatar.yaml",
+      "sources": [
+        "mochi"
+      ]
+    },
+    {
+      "avatar": "eren_yeager",
+      "name": "Eren Yeager",
+      "manifest": "eren_yeager/avatar.yaml",
+      "sources": [
+        "jaeger_ai"
+      ]
+    },
+    {
+      "avatar": "eric",
+      "name": "Eric",
+      "manifest": "eric/avatar.yaml",
+      "sources": [
+        "mochi"
+      ]
+    },
+    {
+      "avatar": "eve",
+      "name": "Eve",
+      "manifest": "eve/avatar.yaml",
+      "sources": [
+        "mochi"
+      ]
+    },
+    {
+      "avatar": "glados",
+      "name": "GLaDOS",
+      "manifest": "glados/avatar.yaml",
+      "sources": [
+        "jaeger_ai",
+        "mochi"
+      ]
+    },
+    {
+      "avatar": "hal_9000",
+      "name": "HAL 9000",
+      "manifest": "hal_9000/avatar.yaml",
+      "sources": [
+        "jaeger_ai",
+        "mochi"
+      ]
+    },
+    {
+      "avatar": "halo",
+      "name": "Halo",
+      "manifest": "halo/avatar.yaml",
+      "sources": [
+        "mochi"
+      ]
+    },
+    {
+      "avatar": "helldiver",
+      "name": "Helldiver",
+      "manifest": "helldiver/avatar.yaml",
+      "sources": [
+        "jaeger_ai"
+      ]
+    },
+    {
+      "avatar": "jaeger",
+      "name": "Jaeger",
+      "manifest": "jaeger/avatar.yaml",
+      "sources": [
+        "mochi"
+      ]
+    },
+    {
+      "avatar": "jaeger_bronze",
+      "name": "Jaeger (Bronze)",
+      "manifest": "jaeger_bronze/avatar.yaml",
+      "sources": [
+        "jaeger_ai_design"
+      ]
+    },
+    {
+      "avatar": "jaeger_sculpted",
+      "name": "Jaeger (Sculpted)",
+      "manifest": "jaeger_sculpted/avatar.yaml",
+      "sources": [
+        "jaeger_ai_3d_experiment",
+        "jaeger_ai_svg_experiment",
+        "jaeger_ai_ui"
+      ]
+    },
+    {
+      "avatar": "jarvis",
+      "name": "Jarvis",
+      "manifest": "jarvis/avatar.yaml",
+      "sources": [
+        "jaeger_ai"
+      ]
+    },
+    {
+      "avatar": "jp01",
+      "name": "JP01",
+      "manifest": "jp01/avatar.yaml",
+      "sources": []
+    },
+    {
+      "avatar": "jp01_matrix",
+      "name": "JP01 Matrix",
+      "manifest": "jp01_matrix/avatar.yaml",
+      "sources": []
+    },
+    {
+      "avatar": "jp01_neon",
+      "name": "JP01 Neon",
+      "manifest": "jp01_neon/avatar.yaml",
+      "sources": []
+    },
+    {
+      "avatar": "jp01_ring",
+      "name": "JP01 Ring Eyes",
+      "manifest": "jp01_ring/avatar.yaml",
+      "sources": []
+    },
+    {
+      "avatar": "jp01_tface",
+      "name": "JP01 T-Face",
+      "manifest": "jp01_tface/avatar.yaml",
+      "sources": []
+    },
+    {
+      "avatar": "kamina",
+      "name": "Kamina",
+      "manifest": "kamina/avatar.yaml",
+      "sources": [
+        "jaeger_ai"
+      ]
+    },
+    {
+      "avatar": "lelouch",
+      "name": "Lelouch",
+      "manifest": "lelouch/avatar.yaml",
+      "sources": [
+        "jaeger_ai"
+      ]
+    },
+    {
+      "avatar": "lilith",
+      "name": "Lilith",
+      "manifest": "lilith/avatar.yaml",
+      "sources": [
+        "jaeger_ai"
+      ]
+    },
+    {
+      "avatar": "maya",
+      "name": "Maya",
+      "manifest": "maya/avatar.yaml",
+      "sources": [
+        "nori_demo"
+      ]
+    },
+    {
+      "avatar": "mochi",
+      "name": "Mochi",
+      "manifest": "mochi/avatar.yaml",
+      "sources": [
+        "jaeger_ai",
+        "mochi",
+        "nori_demo"
+      ]
+    },
+    {
+      "avatar": "momo",
+      "name": "Momo",
+      "manifest": "momo/avatar.yaml",
+      "sources": [
+        "kin_demo"
+      ]
+    },
+    {
+      "avatar": "nori",
+      "name": "Nori",
+      "manifest": "nori/avatar.yaml",
+      "sources": [
+        "nori_demo"
+      ]
+    },
+    {
+      "avatar": "nova",
+      "name": "Nova (Portrait prototype)",
+      "manifest": "nova/avatar.yaml",
+      "sources": [
+        "jaeger_ai_ui"
+      ]
+    },
+    {
+      "avatar": "omni_core",
+      "name": "Jaeger",
+      "manifest": "omni_core/avatar.yaml",
+      "sources": []
+    },
+    {
+      "avatar": "orbs",
+      "name": "Orbs",
+      "manifest": "orbs/avatar.yaml",
+      "sources": [
+        "mochi"
+      ]
+    },
+    {
+      "avatar": "patric",
+      "name": "Patric",
+      "manifest": "patric/avatar.yaml",
+      "sources": [
+        "mochi"
+      ]
+    },
+    {
+      "avatar": "paul_atreides",
+      "name": "Paul Atreides",
+      "manifest": "paul_atreides/avatar.yaml",
+      "sources": [
+        "jaeger_ai"
+      ]
+    },
+    {
+      "avatar": "pip",
+      "name": "Pip",
+      "manifest": "pip/avatar.yaml",
+      "sources": [
+        "nori_demo"
+      ]
+    },
+    {
+      "avatar": "purge_man",
+      "name": "Purge Man",
+      "manifest": "purge_man/avatar.yaml",
+      "sources": [
+        "mochi"
+      ]
+    },
+    {
+      "avatar": "relay",
+      "name": "Relay (Portrait prototype)",
+      "manifest": "relay/avatar.yaml",
+      "sources": [
+        "jaeger_ai_ui"
+      ]
+    },
+    {
+      "avatar": "reliability_auditor",
+      "name": "Reliability Auditor",
+      "manifest": "reliability_auditor/avatar.yaml",
+      "sources": [
+        "jaeger_ai"
+      ]
+    },
+    {
+      "avatar": "research_strategist",
+      "name": "Research Strategist",
+      "manifest": "research_strategist/avatar.yaml",
+      "sources": [
+        "jaeger_ai"
+      ]
+    },
+    {
+      "avatar": "robotics_architect",
+      "name": "Robotics Architect",
+      "manifest": "robotics_architect/avatar.yaml",
+      "sources": [
+        "jaeger_ai"
+      ]
+    },
+    {
+      "avatar": "rook",
+      "name": "Rook",
+      "manifest": "rook/avatar.yaml",
+      "sources": [
+        "nori_demo"
+      ]
+    },
+    {
+      "avatar": "simon",
+      "name": "Simon",
+      "manifest": "simon/avatar.yaml",
+      "sources": [
+        "jaeger_ai"
+      ]
+    },
+    {
+      "avatar": "sol",
+      "name": "Sol",
+      "manifest": "sol/avatar.yaml",
+      "sources": [
+        "nori_demo"
+      ]
+    },
+    {
+      "avatar": "systems_principal",
+      "name": "Systems Principal",
+      "manifest": "systems_principal/avatar.yaml",
+      "sources": [
+        "jaeger_ai"
+      ]
+    },
+    {
+      "avatar": "tars",
+      "name": "TARS",
+      "manifest": "tars/avatar.yaml",
+      "sources": [
+        "jaeger_ai",
+        "mochi"
+      ]
+    },
+    {
+      "avatar": "truth",
+      "name": "Truth",
+      "manifest": "truth/avatar.yaml",
+      "sources": []
+    },
+    {
+      "avatar": "vee",
+      "name": "Vee",
+      "manifest": "vee/avatar.yaml",
+      "sources": [
+        "nori_demo"
+      ]
+    },
+    {
+      "avatar": "vita",
+      "name": "Vita",
+      "manifest": "vita/avatar.yaml",
+      "sources": [
+        "nori_demo"
+      ]
+    }
+  ]
+}

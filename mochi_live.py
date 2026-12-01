@@ -54,11 +54,18 @@ def main():
     args.add_argument('--mic-file', type=Path, help='a WAV played in as the microphone, for a run with nobody there')
     args.add_argument('--no-window', action='store_true', help='open no window; the addresses are printed')
     args.add_argument('--browser', action='store_true', help='open Mochi\'s page in a browser tab instead of its own window')
+    args.add_argument('--avatar', metavar='PACK[/LOOK]',
+                      help='the avatar to wear, from any pack in avatars/ (dev/tools/show_look.py --list); default: [config.player] avatar in avatar.toml, else the pinned bundle')
+    args.add_argument('--tools', choices=('full', 'short'), default='full',
+                      help="full (the default): the agent starts with every Jaeger Agent tool, as a robot's agent should; short: its small core list, which loads about 30 s sooner and which the model widens when it needs to")
+    args.add_argument('--bundle', action='store_true', help='wear the pinned bundle (avatar.lock.json) whatever avatar.toml says')
     args.add_argument('--face', choices=FACES, help='another of the faces the bundle ships; the default is the pack\'s own (wave)')
     args.add_argument('--script', type=Path, help='steps to run once the agent is ready, then quit')
     args.add_argument('--events', type=Path, help='write everything that happens to this file, one JSON line each')
     args = args.parse_args()
 
+    if args.tools == 'full': os.environ['JAEGER_FULL_TOOLS'] = '1'   # the agent's worker inherits this: every tool, not the short list
+    else: os.environ.pop('JAEGER_FULL_TOOLS', None)
     from jaeger_agent.body import AgentHost, Device
     from jaeger_animation.avatar import Speaker              # this Mac's speaker; a robot gives its own
     from interfaces.screen import DeviceWorker
@@ -89,25 +96,40 @@ def main():
     def show(line):
         record({'event': 'shown', 'text': line}); print(line, flush=True)
 
+    from core import avatar_choice, settings as app_settings
+    from interfaces.screen.players import Players
+    config = app_settings.load()             # avatar.toml, with what the Settings page changed laid over it
+    avatar = None if args.bundle else (args.avatar or config.get('player', {}).get('avatar') or None)
     lock = json.loads((ROOT / 'avatar.lock.json').read_text())   # the bundle this app pins; the engine checks it file by file
+    try:   # a pack look: the engine opens it from avatars/ into one stream; who she is comes from her pack
+        wear = ({'bundle': avatar_choice.body_request(avatar, config.get('stream', {})), 'who': avatar_choice.who(avatar)} if avatar
+                else {'bundle': ROOT / lock['directory'], 'checksum': lock['checksums_sha256']})
+    except ValueError as exc: raise SystemExit(str(exc))
     host = _OmniAgentHost(python=worker_py, log=ROOT / '.mochi/live-agent.log', cwd=ROOT)
     try:
         # quasi: the agent plays and hears through its own echo-cancelling device, so Mochi's speaker and mic stay out of it
         quasi = args.duplex == 'quasi'
-        device = Device(host, ROOT / lock['directory'], checksum=lock['checksums_sha256'],
+        device = Device(host, wear.pop('bundle'), **wear,
                         speaker=None if args.mute or quasi else Speaker(),
                         session='mochi-live', workspace=ROOT / '.mochi/live-agent', show=show, on_event=on_event,
                         **({'audio_mode': 'quasi', 'mute': args.mute} if quasi else {}))
     except ValueError as exc: raise SystemExit(str(exc))
     if device.body is None: raise SystemExit('Nothing fills the animation slot in this venv: install jaeger-animation with the avatar engine.')
     manifest, controller = device.body.manifest, device.body.controller
-    url = device.body.serve()
-    if args.face: url = url.split('&face=')[0] + (f'&face={FACES[args.face]}' if FACES[args.face] else '')
-    screen_worker = DeviceWorker(device)
-    screen = Screen(screen_worker, {'name': manifest['name'], 'stage': url, 'voice': False,   # the face plays her voice
-                                    'suggestions': ['Hi Mochi!', 'Tell me a joke', 'How are you feeling?']}).start()
-    print(f"{manifest['name']} {manifest['version']}: face at {url}, window page at {screen.url}", flush=True)
+    if avatar: url = device.body.viewer      # the stage reads the avatar's stream, as a hardware display does
+    else:
+        url = device.body.serve()
+        if args.face: url = url.split('&face=')[0] + (f'&face={FACES[args.face]}' if FACES[args.face] else '')
     windowed = not (args.no_window or args.browser or args.script)
+
+    def popout(address, title):             # a virtual player in a window of its own, beside Mochi's
+        import webview
+        webview.create_window(title, address, width=560, height=600, background_color='#000000')
+    players = Players(most=int(config.get('players', {}).get('most', 4)), popout=popout if windowed else None)
+    screen_worker = DeviceWorker(device)
+    screen = Screen(screen_worker, {'name': manifest['name'], 'stage': url, 'voice': False, 'look': avatar or 'the pinned bundle',   # the face plays her voice
+                                    'suggestions': [f"Hi {manifest['name']}!", 'Tell me a joke', 'How are you feeling?']}, players=players, avatar=device.body, settings=config).start()
+    print(f"{manifest['name']} {manifest['version']}: face at {url}, window page at {screen.url}", flush=True)
     if args.browser: webbrowser.open(screen.url)
     device.start()
     print('Loading the agent (its model, voice and hearing)…', flush=True)

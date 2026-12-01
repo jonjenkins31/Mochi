@@ -1,0 +1,16 @@
+.library, .settings { height: 100%; overflow-y: auto; padding: 22px 26px; }
+.library header h2, .settings header h2 { margin: 0 0 4px; font-size: 20px; }
+.library header p, .library small, .settings p, .settings small { color: var(--aether-color-text-dim); }
+.library header p { margin: 0 0 12px; }
+.library input[type=search] { width: min(320px, 100%); padding: 7px 10px; font: inherit; color: var(--aether-color-text); background: var(--aether-color-bg-panel); border: 1px solid var(--aether-color-border-control); border-radius: var(--aether-radius-button); }
+.library .note, .settings .note { margin: 10px 0 0; color: var(--aether-color-accent); }
+.library .packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 16px; }
+.library article { padding: 12px 14px; background: var(--aether-color-bg-panel); border: 1px solid var(--aether-color-border-subtle); border-radius: var(--aether-radius-panel); }
+.library h3 { margin: 0 0 8px; font-size: 15px; text-transform: capitalize; }
+.library ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.library li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.library li > span:first-child { display: grid; min-width: 0; }
+.library li small { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.library .do { display: flex; gap: 6px; flex: none; }
+.library .do .ghost { padding: 3px 10px; font-size: 12px; }
+.library .do .ghost:disabled { color: var(--aether-color-accent); border-color: var(--aether-color-accent); cursor: default; }

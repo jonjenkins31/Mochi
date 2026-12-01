@@ -7,6 +7,9 @@ own from here. The worker is Mochi's Device behind interfaces.screen.DeviceWorke
 
 Routes the screen uses, the same ones Jaeger Avatar's server answers, so an app that copies this UI keeps them:
 GET /ui/config, GET /health, GET /agent/events (a stream), POST /agent/text, POST /agent/interrupt.
+Looks and virtual players are player_routes.py: GET /looks, /players and POST /players...
+The avatar on stage and the settings are avatar_routes.py: GET /avatar, POST /avatar/control, GET and POST /settings.
+GET /hardware/stream is the avatar's stream converted for the panel (hardware.py).
 """
 import json
 import queue
@@ -15,15 +18,25 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
+from core import settings as app_settings
+from hardware.panel import Calibration
+
+from . import avatar_routes, player_routes
+from .hardware import Hardware
+
 SCREEN = Path(__file__).with_name('screen')   # the built screen: cd web && npm run build
 KEEP = 15   # seconds between keep-alives on the event stream
 
 
 class Screen:
-    def __init__(self, worker, config=None, port=0):
+    def __init__(self, worker, config=None, port=0, players=None, avatar=None, settings=None):
         """worker: a DeviceWorker. config: name, title, stage (a page for the stage pane, or None), tabs
         ([{name, url}] added to the side panel), suggestions (starter prompts)."""
-        self.worker = worker
+        self.worker, self.players = worker, players   # players: interfaces.screen.players.Players, or None
+        self.avatar = avatar                          # the body the app wears (the agent speaks through it), or None
+        self.settings = settings if settings is not None else app_settings.load()
+        self.hardware = Hardware(lambda: self.avatar.start().channel if hasattr(self.avatar, 'channel') else None,   # reading it starts the look, as any reader does
+                                 lambda: Calibration(**self.settings['panel']))
         cfg = {'name': 'Agent', 'stage': None, 'tabs': [], 'suggestions': [], **(config or {})}
         cfg.setdefault('title', cfg['name'])
         self.config = cfg
@@ -40,6 +53,7 @@ class Screen:
 
     def stop(self):
         self.http.shutdown(); self.http.server_close()
+        if self.players: self.players.close_all()
 
     def health(self):
         w, r = self.worker, self.worker.report or {}
@@ -64,7 +78,20 @@ class Screen:
                 if path == '/ui/config': return self._json(screen.config)
                 if path == '/health': return self._json(screen.health())
                 if path == '/agent/events': return self._events()
+                if path == '/hardware/stream': return self._hardware()
+                if (found := player_routes.answer(screen.players, 'GET', path, {}) or avatar_routes.answer(screen, 'GET', path, {})): return self._json(found[1], found[0])
                 super().do_GET()
+
+            def _hardware(self):
+                """The avatar's stream as the panel's bytes (interfaces/screen/hardware.py), until the reader leaves."""
+                if not screen.hardware.available: return self._json({'error': 'The avatar on stage has no stream (it is the pinned bundle). Wear a pack look to drive a panel.'}, 404)
+                self.send_response(200); self.send_header('Content-Type', 'application/octet-stream')
+                self.send_header('Cache-Control', 'no-store'); self.end_headers()
+                try:
+                    for wire in screen.hardware.read(): self.wfile.write(wire); self.wfile.flush()
+                except OSError:   # the reader left
+                    pass
+                self.close_connection = True
 
             def _events(self):
                 q = screen.worker.listen()
@@ -86,6 +113,8 @@ class Screen:
                 path = urlparse(self.path).path
                 try: body = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}')
                 except ValueError: return self._json({'error': 'Not JSON'}, 400)
+                if not isinstance(body, dict): return self._json({'error': 'Not a JSON object'}, 400)
+                if (found := player_routes.answer(screen.players, 'POST', path, body) or avatar_routes.answer(screen, 'POST', path, body)): return self._json(found[1], found[0])
                 try:
                     if path == '/agent/text': screen.worker.send({'op': 'text', 'text': str(body.get('text', ''))[:4000]})
                     elif path == '/agent/interrupt': screen.worker.send({'op': 'interrupt'})

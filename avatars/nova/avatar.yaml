@@ -1,0 +1,78 @@
+schema: avatar/v1
+avatar: nova
+name: Nova (Portrait prototype)
+version: 0.2.0
+description: Nova placeholder portrait from JaegerAI UI experiments. Draft persona and a built-in rig
+  added in Jaeger Avatar. Draft persona and a built-in rig added in Jaeger Avatar.
+default_profile: jaeger_avatar
+default_representation: portrait
+profiles:
+  jaeger_avatar:
+    character:
+      name: Nova (Portrait prototype)
+      description: A warm, bookish human-looking AI with round glasses.
+      author: Jenkins Robotics (draft persona)
+      license: Apache-2.0 (persona and built-in rig)
+      identity:
+        role: a warm, bookish human-looking AI with round glasses
+        voice_tone: warm, wry, thoughtful
+        voice_id: af_sarah
+      prompt:
+        custom_instructions: You are Nova, a warm, bookish AI who looks human and wears round glasses.
+          Wry, thoughtful, and happy to think out loud with people.
+    card: sources/jaeger_ai_ui/jaeger_ai/interfaces/ui/public/avatar-placeholder-nova.jpg
+representations:
+  portrait:
+    source: jaeger_ai_ui
+    format: character/v1
+    root: sources/jaeger_ai_ui/jaeger_ai/interfaces/ui/public
+    status: media_available
+    notes: Static placeholder portrait; not an animated model.
+    presentation:
+      kind: clip_set
+      assets:
+        primary:
+          file: avatar-placeholder-nova.jpg
+          type: image
+          adapter: image
+      default_asset: primary
+      render:
+        adapter: image
+        asset: avatar-placeholder-nova.jpg
+        framing: fit
+        scaling: smooth
+      expressions:
+        idle:
+          clips: avatar-placeholder-nova.jpg
+          loop: false
+      default_expression: idle
+      default_mouth: ''
+  jaeger_rig:
+    format: avatar/rig-v1
+    root: .
+    presentation:
+      kind: rig
+      render:
+        adapter: nori-3d
+        preset: human
+        look:
+          filter:
+            hue: -8
+      defaults:
+        tag: human rig, own look
+        kokoro: af_sarah
+        library: true
+        pack: nova
+sources:
+  jaeger_ai_ui:
+    commit: e42e98872e68a5b88cac595140a2e9a4034ac216
+    declared_license: Unspecified
+    status: portrait_prototype
+    notes: Source filename explicitly labels this artwork as a placeholder. No animation or personality
+      is inferred.
+    repository: https://github.com/JenkinsRobotics/JaegerAI
+    working_tree_modified: false
+    files:
+      sources/jaeger_ai_ui/LICENSE: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+      sources/jaeger_ai_ui/jaeger_ai/interfaces/ui/public/avatar-placeholder-nova.jpg: a9d2924fafce884c8c60d70dade76407e8c4cd9239b9cfd443315d550b5b44af
+    repository_license: sources/jaeger_ai_ui/LICENSE

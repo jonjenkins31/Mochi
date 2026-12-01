@@ -16,14 +16,18 @@ see immediately that Mochi integrates ``jaeger_animation`` today.
 
 from __future__ import annotations
 
+import functools
 import pathlib
-from collections.abc import Mapping
 from typing import Any
 
 from jaeger_animation.characters import (   # the module owns the FORMAT
     BUILTIN_DIR, Character, CharacterError, discover_characters,
     load_character,
 )
+from jaeger_animation.avatar import open_body
+from jaeger_animation.avatar.looks import looks, open_look
+from jaeger_animation.expression import command_for
+from jaeger_animation.avatar.packs import ID, PackError
 from jaeger_os import topics
 
 #: The capability jaeger.toml binds. Named here too so this file is a
@@ -51,13 +55,56 @@ def roots() -> tuple[pathlib.Path, ...]:
     return (BUILTIN_DIR, project_root() / PROJECT_CHARACTERS)
 
 
+#: Every avatar pack (avatar/v1), copied from Jaeger Avatar by dev/tools/sync_avatars.py. Never edited here.
+AVATARS = project_root() / "avatars"
+
+
+def pack_looks() -> list[dict]:
+    """Every look of every shipped avatar pack, as the engine describes it:
+    {pack, key, name, format, adapter, playable, reason}. A live look (a rig)
+    is listed with why the clip players cannot show it."""
+    return list(_pack_looks(AVATARS))
+
+
+@functools.cache   # packs change only by dev/tools/sync_avatars.py, never while the app runs; 57 YAML files cost a second to read
+def _pack_looks(root: pathlib.Path) -> tuple:
+    rows = []
+    for manifest in sorted(root.glob("*/avatar.yaml")):
+        try:
+            rows += looks(manifest.parent)
+        except (PackError, OSError) as exc:   # one broken pack is named in the list, it does not empty it
+            rows.append({"pack": manifest.parent.name, "key": "", "name": manifest.parent.name, "format": "",
+                         "adapter": "", "playable": False, "body": False, "reason": str(exc)})
+    return tuple(rows)
+
+
+def open_pack_body(name: str, **stream):
+    """Any look of a shipped pack as a body with a stream: ``<pack>`` (its default look) or ``<pack>/<look>``.
+    ``stream`` is width, height, fps. The engine draws it, clip look or live rig alike; read ``body.frames()``."""
+    pack, _, key = name.partition("/")
+    if not ID.fullmatch(pack):
+        raise PackError(f"{pack!r} is not a pack id")
+    return open_body(pack=AVATARS / pack, representation=key or None, **stream)
+
+
 def available() -> list[str]:
-    """Every playable pack. Installing one is copying a folder."""
-    return sorted(discover_characters(roots()))
+    """Every playable pack: the folders in characters/, then each avatar
+    pack's clip-style looks as ``<pack>/<look>``."""
+    return sorted(discover_characters(roots())) + [
+        f"{row['pack']}/{row['key']}" for row in pack_looks() if row["playable"]]
 
 
 def load(name: str) -> Character:
-    """Load a pack by name, this project's copy winning."""
+    """Load a pack by name, this project's copy winning. ``<pack>/<look>``
+    opens a look of an avatar pack."""
+    if "/" in name:
+        pack, key = name.split("/", 1)
+        try:
+            if not ID.fullmatch(pack):
+                raise PackError(f"{pack!r} is not a pack id")
+            return open_look(AVATARS / pack, key)
+        except (PackError, OSError) as exc:
+            raise CharacterError(f"avatar look {name!r}: {exc}") from exc
     found = discover_characters(roots())
     if name not in found:
         raise CharacterError(
@@ -88,60 +135,9 @@ def play(bus: Any, character: Character, expression: str,
     if getattr(character, 'avatar_session', None) is not None:
         return character.avatar_session.expression(expression or character.default_expression)
 
-    expr = expression or character.default_expression
-    state = mouth or character.default_mouth
-    if expr not in character.expressions:
-        raise CharacterError(
-            f"{character.name}: unknown expression {expr!r}; "
-            f"has {sorted(character.expressions)}")
-
-    spec = character.expressions[expr]
-    asset = str(spec.get("asset", character.render["asset"]))
-    adapter = str(spec.get("adapter", character.adapter))
-    params = dict(spec.get("params") or {})
-
-    # Framing is character data, not a preview preference.  Carry it all
-    # the way to the media adapter so a wide video character is letterboxed
-    # instead of silently stretched square.  character/v1 inherited the v3
-    # words: fit=contain, fill=cover, stretch=exact fill.
-    framing = str(character.render.get("framing", "fit")).lower()
-    params.setdefault("fit", {
-        "fit": "contain", "fill": "cover", "stretch": "fill",
-    }.get(framing, framing))
-
-    if character.kind == "sprite_sheet":
-        if "src" in spec:
-            params["src"] = spec["src"]
-        elif "cell" in spec:
-            params["cell"] = int(spec["cell"])
-            params["grid"] = tuple(spec.get("grid") or character.grid or ())
-        else:
-            params.update(character.play_params(expr, state))
-    elif character.kind == "clip_set":
-        clips = spec.get("clips")
-        if isinstance(clips, Mapping):
-            asset = str(clips.get(state) or clips.get("default") or "")
-        elif isinstance(clips, str):
-            asset = clips
-        if not asset:
-            raise CharacterError(
-                f"{character.name}: expression {expr!r} has no clip for "
-                f"state {state!r}")
-        params.setdefault("loop", bool(spec.get("loop", True)))
-    elif character.kind == "procedural":
-        # The adapter owns the parameter vocabulary; the character only
-        # names useful presets such as calm, alert, or speaking.
-        pass
-    else:
-        raise CharacterError(
-            f"{character.name}: kind {character.kind!r} is not playable "
-            "by Mochi's current character dispatcher")
-
-    bus.publish(topics.DisplayCommand(
-        adapter=adapter,
-        asset_path=str(character.root / asset),
-        params=params,
-    ))
+    # What to play for an expression is the engine's to say (jaeger_animation.expression): every body needs it.
+    adapter, asset_path, params = command_for(character, expression, mouth)
+    bus.publish(topics.DisplayCommand(adapter=adapter, asset_path=asset_path, params=params))
 
 
 def play_file(bus: Any, path: pathlib.Path, *, loop: bool = True) -> None:

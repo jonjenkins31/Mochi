@@ -51,6 +51,8 @@ def main(argv: list[str]) -> int:
     for identifier in animation.available():
         if wanted and identifier not in wanted:
             continue
+        if "/" in identifier:   # an avatar pack's look: avatars/ is a locked copy, never written here
+            continue
         try:
             character = animation.load(identifier)
         except Exception as exc:  # noqa: BLE001

@@ -159,7 +159,32 @@ factory = "interfaces.react_avatar:make_player"
 width = 256
 height = 256
 
+[config.stream]
+# The avatar's video stream when it is worn from a pack (mochi_live.py --avatar): its size and rate. The stage and
+# a hardware display read this one stream; a display converts it to its own panel. Smaller is less to draw and move.
+width = 512
+height = 512
+fps = 30
+
+[config.panel]
+# The hardware panel the avatar's stream is converted for (hardware/panel.py; GET /hardware/stream). These are the
+# knobs a real panel needs turning: its size, how bright it may run (0..1), its gamma (LEDs want about 2.2) and
+# the order its driver takes the colours in. The Settings page changes them while the app runs.
+width = 64
+height = 64
+fps = 30
+brightness = 1.0
+gamma = 1.0
+order = "RGB"
+
+[config.players]
+# Virtual players open at once (the Outputs page). Each live look is a hidden browser on the GPU.
+most = 4
+
 [config.player]
+# The avatar Mochi wears: "<pack>" or "<pack>/<look>" from avatars/ (dev/tools/show_look.py --list). Empty wears
+# the pinned bundle (avatar.lock.json), whose mouth has the vowel shapes a pack look does not get from the engine yet.
+avatar = ""
 # Which pack to load at boot. A character is a folder in
 # characters/ — drop one in and it is playable.
 character = ""
