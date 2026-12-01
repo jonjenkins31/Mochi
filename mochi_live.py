@@ -23,57 +23,23 @@ For a run with nobody at the keyboard:  --script FILE (lines: "say: words", "sce
 --mic-file WAV (played into the microphone instead of the real one), --mute, --no-mic, --no-window, --events FILE.
 --browser opens the same window's page in a browser tab instead.
 """
-import argparse
 import json
 import os
 import sys
 import threading
 import time
-import wave
 import webbrowser
 from pathlib import Path
 
-import numpy as np
+from live import arguments, microphone
+from live.arguments import FACES
 
 ROOT = Path(__file__).resolve().parent
 OMNI_V2_PYTHON = Path.home() / 'GITHUB/jaeger-module-omni/.venv/bin/python'
-DEFAULT_WORKER = 'jaeger_agent.body.loop'   # Jaeger Agent's voice loop; --worker jaeger_omni_v2.avatar_loop for Omni
-FACES = {'eyes': '', 'mouth': 'mochi_mouth', 'lips': 'mochi_lips', 'wave': 'mochi_wave'}   # the renderer's own faces for Mochi's eyes
-MIC_RATE, MIC_FRAME = 16000, 480           # what the agent's hearing takes: 16 kHz, here in 30 ms frames
-
-
-def restart_arguments(argv):
-    """The command line for starting again from the app: the same, without the avatar it was started with, so the
-    avatar chosen in the app (saved in .mochi/settings.json) is the one worn."""
-    kept, skip = [], False
-    for word in argv:
-        if skip: skip = False
-        elif word == '--avatar': skip = True
-        elif not (word.startswith('--avatar=') or word == '--bundle'): kept.append(word)
-    return kept
 
 
 def main():
-    args = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    args.add_argument('--mute', action='store_true', help='no sound from the speaker (the face still moves in time)')
-    args.add_argument('--no-mic', action='store_true', help='typed words only')
-    args.add_argument('--duplex', choices=('half', 'quasi'), default='half',
-                      help="half: the mic shuts while Mochi speaks; quasi: the agent's own echo-cancelling mic and speaker, so you can cut in")
-    args.add_argument('--full-duplex', dest='duplex', action='store_const', const='quasi', help='the same as --duplex quasi')
-    args.add_argument('--worker', default=os.environ.get('JAEGER_AGENT_WORKER', DEFAULT_WORKER),
-                      help='voice loop module (default: jaeger_agent.body.loop, Jaeger Agent; jaeger_omni_v2.avatar_loop for Omni)')
-    args.add_argument('--mic-file', type=Path, help='a WAV played in as the microphone, for a run with nobody there')
-    args.add_argument('--no-window', action='store_true', help='open no window; the addresses are printed')
-    args.add_argument('--browser', action='store_true', help='open Mochi\'s page in a browser tab instead of its own window')
-    args.add_argument('--avatar', metavar='PACK[/LOOK]',
-                      help='the avatar to wear, from any pack in avatars/ (dev/tools/show_look.py --list); default: [config.player] avatar in avatar.toml, else the pinned bundle')
-    args.add_argument('--tools', choices=('full', 'short'), default='full',
-                      help="full (the default): the agent starts with every Jaeger Agent tool, as a robot's agent should; short: its small core list, which loads about 30 s sooner and which the model widens when it needs to")
-    args.add_argument('--bundle', action='store_true', help='wear the pinned bundle (avatar.lock.json) whatever avatar.toml says')
-    args.add_argument('--face', choices=FACES, help='another of the faces the bundle ships; the default is the pack\'s own (wave)')
-    args.add_argument('--script', type=Path, help='steps to run once the agent is ready, then quit')
-    args.add_argument('--events', type=Path, help='write everything that happens to this file, one JSON line each')
-    args = args.parse_args()
+    args = arguments.parse(__doc__)
 
     if args.tools == 'full': os.environ['JAEGER_FULL_TOOLS'] = '1'   # the agent's worker inherits this: every tool, not the short list
     else: os.environ.pop('JAEGER_FULL_TOOLS', None)
@@ -171,24 +137,7 @@ def main():
                 time.sleep(0.04)
         threading.Thread(target=watch, daemon=True).start()
 
-    stream = None
-    if args.mic_file:
-        def mic_file():
-            with wave.open(str(args.mic_file)) as w:
-                rate, sound = w.getframerate(), np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(np.float32) / 32768
-            sound = np.interp(np.arange(0, len(sound), rate / MIC_RATE), np.arange(len(sound)), sound).astype(np.float32)
-            start = time.monotonic()
-            for i in range(0, len(sound), MIC_FRAME):
-                time.sleep(max(0, start + i / MIC_RATE - time.monotonic()))
-                device.hear(sound[i:i + MIC_FRAME])
-        threading.Thread(target=mic_file, daemon=True).start()
-    elif quasi: print("Quasi full duplex: the agent has the microphone and speaker, with its echo canceller. Talk over Mochi to cut in.", flush=True)
-    elif not args.no_mic:
-        import sounddevice
-        stream = sounddevice.InputStream(samplerate=MIC_RATE, channels=1, dtype='float32', blocksize=MIC_FRAME,
-                                         callback=lambda data, frames, at, status: device.hear(data[:, 0].copy()))
-        stream.start()
-        print('The microphone is on. It is shut while Mochi speaks.', flush=True)
+    stream = microphone.listen(device, args.mic_file, quasi=quasi, off=args.no_mic)
 
     def step(line):
         """One typed line. False ends the session."""
@@ -227,7 +176,7 @@ def main():
             finally:
                 screen.stop()                # the players and their hidden browsers close here, whatever went wrong above
                 if log: log.close()
-    if again.is_set(): os.execv(sys.executable, [sys.executable, *restart_arguments(sys.argv)])
+    if again.is_set(): os.execv(sys.executable, [sys.executable, *arguments.restart_arguments(sys.argv)])
 
 
 if __name__ == '__main__':

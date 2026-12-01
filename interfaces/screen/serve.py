@@ -5,13 +5,11 @@ own from here. The worker is Mochi's Device behind interfaces.screen.DeviceWorke
 
     screen = Screen(DeviceWorker(device), {'name': 'Mochi', 'stage': face_url, 'voice': False}).start()
 
-Routes the screen uses, the same ones Jaeger Avatar's server answers, so an app that copies this UI keeps them:
-GET /ui/config, GET /health, GET /agent/events (a stream), POST /agent/text, POST /agent/interrupt.
-Everything else is a module in routes/ (looks and players, the avatar and settings, the hardware stream, ...): adding
+This file is the server and how an answer is sent. What it answers is routes/: one module per subject (the agent,
+looks and players, the avatar, settings, the hardware stream, ...). Every route is a module in routes/ (looks and players, the avatar and settings, the hardware stream, ...): adding
 a module there adds its routes, and this file is not edited for it. routes/__init__.py states the contract.
 """
 import json
-import queue
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -26,7 +24,6 @@ from .replies import Bytes, File, Stream
 from .hardware import Hardware
 
 SCREEN = Path(__file__).with_name('screen')   # the built screen: cd web && npm run build
-KEEP = 15   # seconds between keep-alives on the event stream
 
 
 class Screen:
@@ -58,12 +55,6 @@ class Screen:
         self.http.shutdown(); self.http.server_close()
         if self.players: self.players.close_all()
 
-    def health(self):
-        w, r = self.worker, self.worker.report or {}
-        part = lambda k: (r.get(k) or {}).get('model')
-        return {'ready': bool(w.ready), 'brain': f"Mochi's agent · {part('agent')}" if w.ready else 'Loading…',
-                'voice': part('voice'), 'hearing': part('hearing'), 'why': w.why}
-
     def _handler(self):
         screen = self
 
@@ -85,9 +76,6 @@ class Screen:
             def do_GET(self):
                 if self._stranger(): return
                 path = urlparse(self.path).path
-                if path == '/ui/config': return self._json(screen.config)
-                if path == '/health': return self._json(screen.health())
-                if path == '/agent/events': return self._events()
                 if (found := routes.answer(screen, 'GET', path, {'?': dict(parse_qsl(urlparse(self.path).query))})): return self._reply(*found)
                 super().do_GET()
 
@@ -107,22 +95,6 @@ class Screen:
                     pass
                 self.close_connection = True
 
-            def _events(self):
-                q = screen.worker.listen()
-                self.send_response(200); self.send_header('Content-Type', 'text/event-stream')
-                self.send_header('Cache-Control', 'no-store'); self.end_headers()
-                try:
-                    while True:
-                        try: e = q.get(timeout=KEEP)
-                        except queue.Empty: self.wfile.write(b': keep\n\n'); self.wfile.flush(); continue
-                        if e is None: break   # the worker stopped
-                        self.wfile.write(b'data: ' + json.dumps(e).encode() + b'\n\n'); self.wfile.flush()
-                except OSError:   # the page went away
-                    pass
-                finally:
-                    screen.worker.unlisten(q)
-                self.close_connection = True
-
             def do_POST(self):
                 if self._stranger(): return
                 path = urlparse(self.path).path
@@ -134,12 +106,6 @@ class Screen:
                 if not isinstance(body, dict): return self._json({'error': 'Not a JSON object'}, 400)
                 body['?'] = dict(parse_qsl(urlparse(self.path).query))
                 if (found := routes.answer(screen, 'POST', path, body)): return self._reply(*found)
-                try:
-                    if path == '/agent/text': screen.worker.send({'op': 'text', 'text': str(body.get('text', ''))[:4000]})
-                    elif path == '/agent/interrupt': screen.worker.send({'op': 'interrupt'})
-                    else: return self._json({'error': 'No such route'}, 404)
-                except RuntimeError as e:
-                    return self._json({'error': str(e)}, 503)
-                self._json({})
+                self._json({'error': 'No such route'}, 404)
 
         return Handler

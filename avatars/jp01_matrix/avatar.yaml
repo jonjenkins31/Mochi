@@ -101,6 +101,7 @@ representations:
       render:
         adapter: kin-momo
         preset: jp01
+        asset: model/jp01.glb
       defaults:
         id: jp01_matrix
         name: JP01 Matrix

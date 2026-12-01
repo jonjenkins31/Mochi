@@ -9,16 +9,15 @@ Avatar and copied here unchanged; they are not edited in this app.)
 Only files of these kinds, in these folders, are ever read or written: a path from the page is checked against
 both. A new file may be made in assets/mscripts, assets/bitmaps or scenes.
 """
-import json
 import re
-import tempfile
 from pathlib import Path
+
+from . import text_checks
 
 ROOT = Path(__file__).resolve().parents[1]
 #: glob -> kind. Order is the order the page lists them in.
 PLACES = {"assets/mscripts/*.mscript": "mscript", "scenes/*.mscript": "mscript", "scenes/*.scene": "scene", "assets/bitmaps/*.json": "bitmap"}
 NEW_IN = {"assets/mscripts": (".mscript",), "assets/bitmaps": (".json",), "scenes": (".mscript", ".scene")}
-LARGEST = 200_000
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9 _-]{0,79}")
 
 
@@ -48,30 +47,8 @@ def read(relative):
 
 
 def check(relative, text):
-    kind = kind_of(relative)
-    if not isinstance(text, str) or len(text) > LARGEST:
-        return "The text is too long to be one of these files"
-    try:
-        if kind == "bitmap":
-            data = json.loads(text)
-            w, h, rows = data.get("width"), data.get("height"), data.get("data")
-            per_row = (w + 7) // 8 if isinstance(w, int) and w > 0 else 0
-            if data.get("type") != "monochrome_packed" or not per_row or not isinstance(h, int) or h <= 0:
-                return 'A bitmap is {"type": "monochrome_packed", "width", "height", "data"}'
-            if not isinstance(rows, list) or len(rows) != per_row * h or not all(isinstance(b, int) and 0 <= b <= 255 for b in rows):
-                return f"A {w} x {h} bitmap has {per_row * h} bytes of data, each 0 to 255"
-        elif kind == "mscript":
-            from jaeger_animation.procedural.mscript_engine import MscriptScript
-            with tempfile.TemporaryDirectory(dir=ROOT / ".mochi") as scratch:       # the parser reads a file; resources resolve from the project
-                draft = Path(scratch) / Path(relative).name
-                draft.write_text(text, encoding="utf-8")
-                MscriptScript(str(draft))
-        elif kind == "scene":
-            from jaeger_agent.core.scene import beats
-            beats(text)
-    except Exception as exc:  # noqa: BLE001  whatever the format's own reader says is the answer
-        return str(exc) or type(exc).__name__
-    return ""
+    """'' when the text is a sound file of its kind, otherwise the first thing wrong with it (core/text_checks.py)."""
+    return text_checks.check(kind_of(relative), Path(relative).name, text)
 
 
 def write(relative, text):

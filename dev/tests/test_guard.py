@@ -109,8 +109,8 @@ def test_a_script_naming_code_outside_the_allowed_folders_does_not_run_it(tmp_pa
 
 
 def test_restarting_from_the_app_wears_the_avatar_chosen_in_the_app():
-    import mochi_live
-    assert mochi_live.restart_arguments(["mochi_live.py", "--avatar", "vita", "--mute", "--bundle", "--avatar=jp01", "--tools", "short"]) == ["mochi_live.py", "--mute", "--tools", "short"]
+    from live import arguments
+    assert arguments.restart_arguments(["mochi_live.py", "--avatar", "vita", "--mute", "--bundle", "--avatar=jp01", "--tools", "short"]) == ["mochi_live.py", "--mute", "--tools", "short"]
 
 
 def test_an_avatar_that_does_not_exist_is_refused_when_it_is_saved(screen, tmp_path, monkeypatch):

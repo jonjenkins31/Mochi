@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import './stream.css';
 
+const RETRY_MS = 1500;
+
 async function* frames(url: string, signal: AbortSignal) {
   const reply = await fetch(url, { signal });
   if (!reply.ok || !reply.body) throw new Error((await reply.json().catch(() => ({}))).error ?? 'There is no stream to show.');
@@ -30,16 +32,19 @@ export function StreamView({ url, order = 'RGB', label }: { url: string; order?:
   useEffect(() => {
     const stop = new AbortController(), at = [order.indexOf('R'), order.indexOf('G'), order.indexOf('B')];
     (async () => {
-      try {
-        for await (const { width, height, bytes } of frames(url, stop.signal)) {
-          const c = canvas.current; if (!c || !width) continue;
-          if (c.width !== width || c.height !== height) { c.width = width; c.height = height; }
-          const g = c.getContext('2d')!, image = g.createImageData(width, height), px = image.data;
-          for (let i = 0, o = 0; i < bytes.length; i += 3, o += 4) { px[o] = bytes[i + at[0]]; px[o + 1] = bytes[i + at[1]]; px[o + 2] = bytes[i + at[2]]; px[o + 3] = 255; }
-          g.putImageData(image, 0, 0); setNote(`${width} × ${height}`);
-        }
-        if (!stop.signal.aborted) setNote('The stream ended.');
-      } catch (e) { if (!stop.signal.aborted) setNote(e instanceof Error ? e.message : String(e)); }
+      while (!stop.signal.aborted) {            // a stream that ends (the app restarted, a setting changed its size) is read again
+        try {
+          for await (const { width, height, bytes } of frames(url, stop.signal)) {
+            const c = canvas.current; if (!c || !width) continue;
+            if (c.width !== width || c.height !== height) { c.width = width; c.height = height; }
+            const g = c.getContext('2d')!, image = g.createImageData(width, height), px = image.data;
+            for (let i = 0, o = 0; i < bytes.length; i += 3, o += 4) { px[o] = bytes[i + at[0]]; px[o + 1] = bytes[i + at[1]]; px[o + 2] = bytes[i + at[2]]; px[o + 3] = 255; }
+            g.putImageData(image, 0, 0); setNote(`${width} × ${height}`);
+          }
+          if (!stop.signal.aborted) setNote('The stream ended. Connecting again…');
+        } catch (e) { if (!stop.signal.aborted) setNote(e instanceof Error ? e.message : String(e)); }
+        await new Promise(resolve => setTimeout(resolve, RETRY_MS));
+      }
     })();
     return () => stop.abort();
   }, [url, order]);

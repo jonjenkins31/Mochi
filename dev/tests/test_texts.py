@@ -38,8 +38,7 @@ def test_a_path_that_is_not_an_editors_file_is_refused(path):
 
 def test_every_shipped_editable_file_passes_its_own_check():
     wrong = {row["path"]: problem for row in texts.editable() if (problem := texts.check(row["path"], texts.read(row["path"])))}
-    # One shipped bitmap is itself short: 944 bytes for a 128 x 64 picture that needs 1024. The check is right to say so.
-    assert set(wrong) == {"assets/bitmaps/test_bitmap_data.json"} and "1024 bytes" in wrong["assets/bitmaps/test_bitmap_data.json"]
+    assert wrong == {}
 
 
 def test_a_bitmap_is_checked_bit_for_bit():

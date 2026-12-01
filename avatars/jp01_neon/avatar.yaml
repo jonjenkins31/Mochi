@@ -103,6 +103,7 @@ representations:
       render:
         adapter: kin-momo
         preset: jp01
+        asset: model/jp01.glb
       defaults:
         id: jp01_neon
         name: JP01 Neon
