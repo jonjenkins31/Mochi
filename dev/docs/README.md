@@ -7,6 +7,14 @@ Matches the ecosystem: JaegerOS, Jaeger-Template and JaegerAnimation
 all keep internal docs under `dev/docs/` and reserve root `docs/` for
 the published site.
 
+## Read this first (December 1, 2026)
+
+Mochi is the hardware-robot template. Its current design and plans are the `20261130_*.md` files and
+`20261201_move_to_jaeger_agent.md`. **Everything else here describes things that were removed on November 30 and
+December 1, 2026**: the Qt app and the companion runtime (`COMPANION.md`, `AVATAR_INTEGRATION.md`,
+`PERFORMANCE_AUDIO.md`, `JP01_BASELINE.md`, the 3.0 to 5.x reviews) and the Tauri desktop host, whose notes moved
+with it to NexusUI (`packaging/tauri-host/docs/`). They are kept as history, not as instructions.
+
 ## What is here
 
 - **`20260726_mochi_3.0_review.md`** — the review of the 3.0 player

@@ -67,7 +67,8 @@ move into Jaeger Agent, so every robot gets them. That move is not done.
   timeline and MP4 export, the node-graph view of motion scripts, the sprite and character editors (packs are made
   in Jaeger Avatar), the tic-tac-toe game pane, the camera preview, and picking the hearing and voice pipelines in
   the app.
-- `desktop-ui/` (a Tauri host) and its build scripts in `dev/tools/` hosted the removed app and have nothing to host.
+- Mochi is run from its checkout. The Tauri host that once packaged it as a `.app` moved to NexusUI
+  (`packaging/tauri-host/` in that repository) on December 1, 2026, as a reference for packaging any app.
 
 ## Layout
 
