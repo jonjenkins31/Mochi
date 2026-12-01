@@ -42,6 +42,17 @@ FACES = {'eyes': '', 'mouth': 'mochi_mouth', 'lips': 'mochi_lips', 'wave': 'moch
 MIC_RATE, MIC_FRAME = 16000, 480           # what the agent's hearing takes: 16 kHz, here in 30 ms frames
 
 
+def restart_arguments(argv):
+    """The command line for starting again from the app: the same, without the avatar it was started with, so the
+    avatar chosen in the app (saved in .mochi/settings.json) is the one worn."""
+    kept, skip = [], False
+    for word in argv:
+        if skip: skip = False
+        elif word == '--avatar': skip = True
+        elif not (word.startswith('--avatar=') or word == '--bundle'): kept.append(word)
+    return kept
+
+
 def main():
     args = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     args.add_argument('--mute', action='store_true', help='no sound from the speaker (the face still moves in time)')
@@ -104,7 +115,10 @@ def main():
     try:   # a pack look: the engine opens it from avatars/ into one stream; who she is comes from her pack
         wear = ({'bundle': avatar_choice.body_request(avatar, config.get('stream', {})), 'who': avatar_choice.who(avatar)} if avatar
                 else {'bundle': ROOT / lock['directory'], 'checksum': lock['checksums_sha256']})
-    except ValueError as exc: raise SystemExit(str(exc))
+    except ValueError as exc:
+        if args.avatar: raise SystemExit(str(exc))            # asked for on the command line: say so and stop
+        print(f"The saved avatar cannot be worn ({exc}). Wearing the pinned bundle instead.", flush=True)   # a bad saved setting must not stop the app starting
+        avatar, wear = None, {'bundle': ROOT / lock['directory'], 'checksum': lock['checksums_sha256']}
     host = _OmniAgentHost(python=worker_py, log=ROOT / '.mochi/live-agent.log', cwd=ROOT)
     try:
         # quasi: the agent plays and hears through its own echo-cancelling device, so Mochi's speaker and mic stay out of it
@@ -206,10 +220,14 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
-        if stream: stream.stop(); stream.close()
-        device.close(); screen.stop()
-        if log: log.close()
-    if again.is_set(): os.execv(sys.executable, [sys.executable, *sys.argv])
+        try:
+            if stream: stream.stop(); stream.close()
+        finally:
+            try: device.close()
+            finally:
+                screen.stop()                # the players and their hidden browsers close here, whatever went wrong above
+                if log: log.close()
+    if again.is_set(): os.execv(sys.executable, [sys.executable, *restart_arguments(sys.argv)])
 
 
 if __name__ == '__main__':

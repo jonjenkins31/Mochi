@@ -21,7 +21,7 @@ from urllib.parse import parse_qsl, urlparse
 from core import settings as app_settings
 from jaeger_hardware.display import Calibration
 
-from . import routes
+from . import guard, routes
 from .replies import Bytes, File, Stream
 from .hardware import Hardware
 
@@ -76,7 +76,14 @@ class Screen:
                 self.send_response(code); self.send_header('Content-Type', 'application/json')
                 self.send_header('Content-Length', str(len(body))); self.end_headers(); self.wfile.write(body)
 
+            def _stranger(self):
+                """True, having answered 403, when the request is not from this app's own page (guard.py)."""
+                why = guard.refused(self.headers, screen.http.server_port)
+                if why: self._json({'error': why}, 403)
+                return bool(why)
+
             def do_GET(self):
+                if self._stranger(): return
                 path = urlparse(self.path).path
                 if path == '/ui/config': return self._json(screen.config)
                 if path == '/health': return self._json(screen.health())
@@ -117,8 +124,12 @@ class Screen:
                 self.close_connection = True
 
             def do_POST(self):
+                if self._stranger(): return
                 path = urlparse(self.path).path
-                try: body = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}')
+                try:
+                    length = int(self.headers.get('Content-Length') or 0)
+                    if not 0 <= length <= guard.LARGEST_POST: return self._json({'error': 'That is more than this app takes in one request'}, 413)
+                    body = json.loads(self.rfile.read(length) or b'{}')
                 except ValueError: return self._json({'error': 'Not JSON'}, 400)
                 if not isinstance(body, dict): return self._json({'error': 'Not a JSON object'}, 400)
                 body['?'] = dict(parse_qsl(urlparse(self.path).query))

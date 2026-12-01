@@ -7,8 +7,12 @@ import './settings.css';
 
 const ORDERS = ['RGB', 'GRB', 'BGR', 'RBG', 'GBR', 'BRG'];
 
+// A number is saved when the field is left or Enter is pressed, never while it is being typed: "64" must not pass through 6.
 function Field({ label, hint, value, onChange, ...input }: { label: string; hint?: string; value: number; onChange: (v: number) => void } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'>) {
-  return <label>{label}<input type="number" value={value} onChange={e => onChange(+e.target.value)} {...input} />{hint ? <small>{hint}</small> : null}</label>;
+  const [draft, setDraft] = useState(String(value));
+  useEffect(() => setDraft(String(value)), [value]);
+  const commit = () => { const n = Number(draft); if (draft.trim() && Number.isFinite(n) && n !== value) onChange(n); else setDraft(String(value)); };
+  return <label>{label}<input type="number" value={draft} onChange={e => setDraft(e.target.value)} onBlur={commit} onKeyDown={e => { if (e.key === 'Enter') commit(); }} {...input} />{hint ? <small>{hint}</small> : null}</label>;
 }
 
 export function Settings({ health }: { health: Health | null }) {

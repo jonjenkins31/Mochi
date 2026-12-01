@@ -7,7 +7,7 @@
 
 See routes/__init__.py for the contract.
 """
-from core import settings
+from core import avatar_choice, settings
 
 STATE = ("emotion", "reaction", "act", "speaking", "jaw", "gaze")
 
@@ -31,6 +31,9 @@ def answer(app, method, path, body):
     if path == "/settings" and method == "POST":
         changes = {table: values for table, values in body.items() if table != "?"}
         try:
+            wanted = (changes.get("player") or {}).get("avatar") if isinstance(changes.get("player"), dict) else None
+            if wanted:
+                avatar_choice.resolve(wanted)              # an avatar that is not in avatars/ is refused here, not at the next start
             settings.save(changes)
         except ValueError as exc:
             return 400, {"error": str(exc)}

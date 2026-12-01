@@ -11,11 +11,16 @@ driving or closing one cannot change what the avatar shows. Each live look is a 
 is why there is a limit.
 """
 import itertools
+import sys
 import threading
 
 from modules import jaeger_animation as face
 
 SIZES = range(32, 1025)
+#: What a page may ask of an asset's player. Where a script's files and code may come from is never the page's to say
+#: (modules/jaeger_animation.open_asset_body sets it).
+ADAPTERS = {"image", "gif", "video", "sprite", "bitmap", "math", "mscript"}
+PARAMS = {"cell", "grid", "src", "fit", "loop", "speed", "fg_rgb", "bg_rgb"}
 ASSET = "asset:"
 
 
@@ -30,26 +35,33 @@ class Players:
     def __init__(self, most=4, popout=None):
         """popout: (address, title) -> None, opening a native window; None when the app has no windows of its own."""
         self.most, self._popout = most, popout
-        self._bodies, self._lock, self._ids = {}, threading.Lock(), itertools.count(1)
+        self._bodies, self._lock, self._ids, self._opening = {}, threading.Lock(), itertools.count(1), 0
 
     def open(self, look, size=256, fps=30, params=None, adapter=None):
         """params, adapter: for an asset whose file name is not enough (one cell of a sprite sheet: adapter "sprite",
         params {"cell": 3, "grid": [4, 2]})."""
         if not isinstance(look, str) or not isinstance(size, int) or size not in SIZES or not isinstance(fps, int) or not 1 <= fps <= 60:
             raise PlayerError("A player needs a look, a size from 32 to 1024 and a frame rate from 1 to 60")
-        with self._lock:
-            if len(self._bodies) >= self.most:
+        if (params is not None and (not isinstance(params, dict) or set(params) - PARAMS)) or (adapter is not None and adapter not in ADAPTERS):
+            raise PlayerError(f"A page may name the player ({', '.join(sorted(ADAPTERS))}) and these values for it: {', '.join(sorted(PARAMS))}")
+        with self._lock:                     # the slot is taken here; the body is opened outside, so closing another player never waits on it
+            if len(self._bodies) + self._opening >= self.most:
                 raise PlayerError(f"{self.most} players are open, which is the most at once. Close one first.", 409)
-            try:   # "asset:<path in this project>" plays one file; anything else is a look of a pack
-                if (params is not None and not isinstance(params, dict)) or (adapter is not None and not isinstance(adapter, str)):
-                    raise ValueError("params is a table of values and adapter a name")
-                body = (face.open_asset_body(look[len(ASSET):], width=size, height=size, fps=fps, params=params, adapter=adapter) if look.startswith(ASSET)
-                        else face.open_pack_body(look, width=size, height=size, fps=fps))
-            except (ValueError, OSError) as exc:
-                raise PlayerError(str(exc)) from exc
+            self._opening += 1
+        body = None
+        try:   # "asset:<path in this project>" plays one file; anything else is a look of a pack
+            body = (face.open_asset_body(look[len(ASSET):], width=size, height=size, fps=fps, params=params, adapter=adapter) if look.startswith(ASSET)
+                    else face.open_pack_body(look, width=size, height=size, fps=fps))
             body.start()
-            key = f"p{next(self._ids)}"
-            self._bodies[key] = (look, body)
+        except (ValueError, OSError) as exc:
+            if body: body.close()            # it opened and could not start: nothing of it is left running
+            raise PlayerError(str(exc)) from exc
+        finally:
+            with self._lock:
+                self._opening -= 1
+                if body and not sys.exc_info()[0]:
+                    key = f"p{next(self._ids)}"
+                    self._bodies[key] = (look, body)
         return self._row(key)
 
     def _row(self, key):

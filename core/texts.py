@@ -10,6 +10,7 @@ Only files of these kinds, in these folders, are ever read or written: a path fr
 both. A new file may be made in assets/mscripts, assets/bitmaps or scenes.
 """
 import json
+import re
 import tempfile
 from pathlib import Path
 
@@ -18,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PLACES = {"assets/mscripts/*.mscript": "mscript", "scenes/*.mscript": "mscript", "scenes/*.scene": "scene", "assets/bitmaps/*.json": "bitmap"}
 NEW_IN = {"assets/mscripts": (".mscript",), "assets/bitmaps": (".json",), "scenes": (".mscript", ".scene")}
 LARGEST = 200_000
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9 _-]{0,79}")
 
 
 def editable():
@@ -29,6 +31,8 @@ def kind_of(relative):
     if not isinstance(relative, str) or not relative or relative.startswith(("/", "~")) or "\\" in relative or ".." in Path(relative).parts:
         raise ValueError("A file is named by its path inside this project")
     path = Path(relative)
+    if not NAME.fullmatch(path.stem):
+        raise ValueError("A file's name is letters, digits, spaces, dashes and underscores")
     for pattern, kind in PLACES.items():
         if path.match(pattern) and len(path.parts) == len(Path(pattern).parts):
             return kind

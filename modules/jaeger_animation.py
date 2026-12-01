@@ -75,4 +75,10 @@ def asset_path(relative: str) -> pathlib.Path:
 def open_asset_body(relative: str, **stream):
     """Any asset file of this project (a math animation, GIF, video, picture, bitmap, mscript) as a body with a
     stream, the same as a look's. ``stream`` is width, height, fps, and adapter/params when the file's name is not enough."""
-    return AssetBody(asset_path(relative), **stream)
+    path = asset_path(relative)
+    if path.suffix.lower() == ".mscript":    # a script is text a person edits here: its files stay in this project, its code in these folders
+        root = project_root()
+        stream["params"] = {**(stream.get("params") or {}), "asset_root": str(root), "code_roots": [str(root / "assets/math"), str(AVATARS)]}
+    elif path.suffix.lower() == ".py" and not path.is_relative_to(project_root().resolve() / "assets/math") and not path.is_relative_to(AVATARS.resolve()):
+        raise ValueError("Code is played from assets/math and from the avatar packs only")
+    return AssetBody(path, **stream)
