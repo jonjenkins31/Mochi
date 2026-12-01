@@ -24,7 +24,7 @@ from jaeger_animation.characters import (   # the module owns the FORMAT
     BUILTIN_DIR, Character, CharacterError, discover_characters,
     load_character,
 )
-from jaeger_animation.avatar import open_body
+from jaeger_animation.avatar import AssetBody, open_body
 from jaeger_animation.avatar.looks import looks, open_look
 from jaeger_animation.expression import command_for
 from jaeger_animation.avatar.packs import ID, PackError
@@ -85,6 +85,29 @@ def open_pack_body(name: str, **stream):
     if not ID.fullmatch(pack):
         raise PackError(f"{pack!r} is not a pack id")
     return open_body(pack=AVATARS / pack, representation=key or None, **stream)
+
+
+#: Where an asset a player or an editor's preview plays may sit: this project's own files, never a path outside it.
+ASSET_ROOTS = ("assets", "characters", "avatars", "scenes", ".mochi/drafts")
+
+
+def asset_path(relative: str) -> pathlib.Path:
+    """A project file a page named, checked: inside one of ASSET_ROOTS, and a file. ValueError says why not."""
+    if not isinstance(relative, str) or not relative or relative.startswith(("/", "~")) or "\\" in relative:
+        raise ValueError("An asset is named by its path inside this project, like assets/math/rainbow.py")
+    root = project_root().resolve()
+    path = (root / relative).resolve()
+    if not any(path.is_relative_to(root / top) for top in ASSET_ROOTS):
+        raise ValueError(f"Assets are played from {', '.join(ASSET_ROOTS)}; {relative!r} is not in one of them")
+    if not path.is_file():
+        raise ValueError(f"There is no file {relative}")
+    return path
+
+
+def open_asset_body(relative: str, **stream):
+    """Any asset file of this project (a math animation, GIF, video, picture, bitmap, mscript) as a body with a
+    stream, the same as a look's. ``stream`` is width, height, fps, and adapter/params when the file's name is not enough."""
+    return AssetBody(asset_path(relative), **stream)
 
 
 def available() -> list[str]:

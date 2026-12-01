@@ -5,7 +5,6 @@ import { Chat } from '../Chat.tsx';
 import type { Config, Health } from '../agent.ts';
 import type { Chat as ChatState } from '../chat.ts';
 import { StageControls } from './StageControls.tsx';
-import './outputs.css';
 
 export type Seen = { at: string; kind: string; text: string };
 type Props = {

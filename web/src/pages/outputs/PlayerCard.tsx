@@ -1,5 +1,5 @@
 // One virtual player: its stream, what it can be told, and the buttons to pop it out or close it.
-import { control, popOut, Refused, type Player } from '../players.ts';
+import { control, popOut, Refused, type Player } from '../../players.ts';
 
 type Props = { player: Player; onClose: () => void; onNote: (text: string) => void };
 

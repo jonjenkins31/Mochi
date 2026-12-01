@@ -5,7 +5,7 @@
     GET  /settings                   the settings in use, and which of them wait for a restart
     POST /settings {table: {key: value}}
 
-answer(app, method, path, body) -> (status, data), or None when the path is not one of these. `app` is the Screen.
+See routes/__init__.py for the contract.
 """
 from core import settings
 
@@ -29,11 +29,12 @@ def answer(app, method, path, body):
     if path == "/settings" and method == "GET":
         return 200, {"settings": app.settings, "restart": ["player", "stream", "players"]}
     if path == "/settings" and method == "POST":
+        changes = {table: values for table, values in body.items() if table != "?"}
         try:
-            settings.save(body)
+            settings.save(changes)
         except ValueError as exc:
             return 400, {"error": str(exc)}
-        for table, values in body.items():
+        for table, values in changes.items():
             app.settings[table].update(values)             # the panel's calibration is read from here on every frame
         return 200, {"settings": app.settings, "restart": ["player", "stream", "players"]}
     return None

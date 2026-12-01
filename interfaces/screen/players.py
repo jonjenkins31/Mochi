@@ -2,6 +2,7 @@
 
     players = Players(most=4)
     row = players.open("vita/nori_demo", size=256)     # {id, look, size, fps, viewer, status, offers}
+    row = players.open("asset:assets/math/rainbow.py") # one asset file, the same way
     players.control(row["id"], "emotion", "joy")
     players.close(row["id"])
 
@@ -15,6 +16,7 @@ import threading
 from modules import jaeger_animation as face
 
 SIZES = range(32, 1025)
+ASSET = "asset:"
 
 
 class PlayerError(ValueError):
@@ -36,8 +38,9 @@ class Players:
         with self._lock:
             if len(self._bodies) >= self.most:
                 raise PlayerError(f"{self.most} players are open, which is the most at once. Close one first.", 409)
-            try:
-                body = face.open_pack_body(look, width=size, height=size, fps=fps)
+            try:   # "asset:<path in this project>" plays one file; anything else is a look of a pack
+                body = (face.open_asset_body(look[len(ASSET):], width=size, height=size, fps=fps) if look.startswith(ASSET)
+                        else face.open_pack_body(look, width=size, height=size, fps=fps))
             except (ValueError, OSError) as exc:
                 raise PlayerError(str(exc)) from exc
             body.start()

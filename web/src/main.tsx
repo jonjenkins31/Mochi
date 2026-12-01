@@ -7,8 +7,7 @@ import './app.css';
 import { health, interrupt, listen, loadConfig, say, type Config, type Health } from './agent.ts';
 import { empty, onEvent, sent, type AgentEvent } from './chat.ts';
 import { Home, type Seen } from './pages/Home.tsx';
-import { Library } from './pages/Library.tsx';
-import { Outputs } from './pages/Outputs.tsx';
+import { PAGES, SECTIONS } from './pages/registry.ts';
 import { Settings } from './pages/Settings.tsx';
 import { voice } from './voice.ts';
 import { AppShell } from './app-shell/AppShell.tsx';
@@ -59,8 +58,8 @@ function App() {
   const ready = h?.ready ?? (!!h?.brain && h.brain !== 'scripted');
   return (
     <AppShell id="mochi" brand={{ name: 'Jaeger', suffix: cfg.title, mark: <i className="mark" /> }}
-      sections={[{ id: 'workspace', title: 'Workspace', items: [{ id: 'home', label: 'Home', icon: 'home' }, { id: 'outputs', label: 'Outputs', icon: 'display' }] },
-        { id: 'library', title: 'Library', items: [{ id: 'avatars', label: 'Avatar library', icon: 'library' }] }]}
+      sections={SECTIONS.map(sec => ({ id: sec.id, title: sec.title, items: [...(sec.id === 'workspace' ? [{ id: 'home', label: 'Home', icon: 'home' }] : []),
+        ...PAGES.filter(p => p.section === sec.id).map(p => ({ id: p.id, label: p.label, icon: p.icon }))] })).filter(sec => sec.items.length)}
       settings={{ id: 'settings', label: 'Settings', icon: 'settings' }}
       current={page} onSelect={setPage}
       tools={[{ id: 'stop', label: 'Stop speaking', icon: 'close', onSelect: stop }]}
@@ -71,8 +70,7 @@ function App() {
         <Home cfg={cfg} chat={chat} health={h} seen={seen} mic={mic} stage={stage} tab={tab} onTab={setTab} onSend={send} onStop={stop}
           onNew={() => { stop(); setChat(empty); }} onMic={() => stage.current?.contentWindow?.postMessage({ [STAGE]: 'mic' }, '*')} />
       </div>
-      {page === 'outputs' ? <div className="page"><Outputs /></div> : null}
-      {page === 'avatars' ? <div className="page"><Library onOpened={() => setPage('outputs')} /></div> : null}
+      {PAGES.filter(p => p.id === page).map(p => <div className="page" key={p.id}><p.Page go={setPage} /></div>)}
       {page === 'settings' ? <div className="page"><Settings health={h} /></div> : null}
     </AppShell>
   );

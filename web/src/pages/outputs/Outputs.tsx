@@ -1,7 +1,7 @@
 // Outputs: virtual players. Each shows a look of any pack on a stream of its own, in the page or popped out as a
 // window. None of them is the avatar: what the agent speaks through, and what the hardware shows, does not change.
 import { useEffect, useState } from 'react';
-import { closePlayer, looks as loadLooks, openPlayer, players as loadPlayers, Refused, type Look, type Player } from '../players.ts';
+import { closePlayer, looks as loadLooks, openPlayer, players as loadPlayers, Refused, type Look, type Player } from '../../players.ts';
 import { HardwareCard } from './HardwareCard.tsx';
 import { PlayerCard } from './PlayerCard.tsx';
 import './outputs.css';

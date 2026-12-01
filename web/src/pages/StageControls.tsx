@@ -2,6 +2,7 @@
 // avatar's own offers, so they are always what the look on stage can do.
 import { useEffect, useState } from 'react';
 import { avatar as load, tell, type Avatar } from '../avatar.ts';
+import './stage.css';
 
 export function StageControls({ onStop }: { onStop: () => void }) {
   const [a, setA] = useState<Avatar | null>(null), [note, setNote] = useState('');

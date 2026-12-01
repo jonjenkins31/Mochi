@@ -5,14 +5,15 @@
     POST /players {look, size, fps}  open one
     POST /players/<id>/control {op, value}   /popout   /close
 
-answer(players, method, path, body) -> (status, data), or None when the path is not one of these.
+See routes/__init__.py for the contract.
 """
 from modules import jaeger_animation as face
 
-from .players import PlayerError
+from ..players import PlayerError
 
 
-def answer(players, method, path, body):
+def answer(app, method, path, body):
+    players = app.players
     if path == "/looks" and method == "GET":
         return 200, face.pack_looks()
     if not (path == "/players" or path.startswith("/players/")):

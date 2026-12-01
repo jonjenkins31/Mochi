@@ -124,3 +124,16 @@ def test_an_app_without_players_says_so():
         assert call(screen, "/looks")[0] == 200
     finally:
         screen.stop()
+
+
+def test_an_asset_file_opens_as_a_player(players):
+    row = players.open("asset:assets/gifs/" + sorted(p.name for p in (face.project_root() / "assets/gifs").glob("*.gif"))[0], size=64)
+    assert row["look"].startswith("asset:assets/gifs/") and row["status"] == "" and row["offers"]["emotions"] == []
+    assert players.control(row["id"], "emotion", "joy")["ok"] is False
+
+
+@pytest.mark.parametrize("name", ["asset:../README.md", "asset:/etc/passwd", "asset:README.md", "asset:assets/nope.gif", "asset:", "asset:venv/pyvenv.cfg"])
+def test_an_asset_outside_the_projects_asset_folders_is_refused(players, name):
+    with pytest.raises(PlayerError) as refused:
+        players.open(name, size=64)
+    assert refused.value.code == 400 and players.list() == []

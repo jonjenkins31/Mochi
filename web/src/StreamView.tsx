@@ -1,6 +1,7 @@
 // A stream, painted pixel for pixel: the same wire frames a display driver reads (8 bytes: width, height, frame
 // number; then three bytes a pixel). `order` is the colour order of those bytes, so a panel's stream shows true.
 import { useEffect, useRef, useState } from 'react';
+import './stream.css';
 
 async function* frames(url: string, signal: AbortSignal) {
   const reply = await fetch(url, { signal });

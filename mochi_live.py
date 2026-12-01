@@ -128,7 +128,7 @@ def main():
     players = Players(most=int(config.get('players', {}).get('most', 4)), popout=popout if windowed else None)
     screen_worker = DeviceWorker(device)
     screen = Screen(screen_worker, {'name': manifest['name'], 'stage': url, 'voice': False, 'look': avatar or 'the pinned bundle',   # the face plays her voice
-                                    'suggestions': [f"Hi {manifest['name']}!", 'Tell me a joke', 'How are you feeling?']}, players=players, avatar=device.body, settings=config).start()
+                                    'suggestions': [f"Hi {manifest['name']}!", 'Tell me a joke', 'How are you feeling?']}, players=players, avatar=device.body, settings=config, device=device).start()
     print(f"{manifest['name']} {manifest['version']}: face at {url}, window page at {screen.url}", flush=True)
     if args.browser: webbrowser.open(screen.url)
     device.start()

@@ -1,3 +1,7 @@
+.settings { height: 100%; overflow-y: auto; padding: 22px 26px; }
+.settings header h2 { margin: 0 0 4px; font-size: 20px; }
+.settings p, .settings small { color: var(--aether-color-text-dim); }
+.settings .note { margin: 10px 0 0; color: var(--aether-color-accent); }
 .settings section { margin-top: 18px; padding: 14px 16px; background: var(--aether-color-bg-panel); border: 1px solid var(--aether-color-border-subtle); border-radius: var(--aether-radius-panel); }
 .settings h3 { margin: 0 0 4px; font-size: 15px; }
 .settings p { margin: 0 0 12px; }

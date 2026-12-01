@@ -76,3 +76,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 @keyframes pulse { 50% { opacity: .35; } }
 @media (max-width: 980px) { .panes, .panes.with-stage { grid-template-columns: 1fr; grid-auto-rows: minmax(320px, auto); overflow-y: auto; } }
+
+/* One page at a time in the shell's main area. */
+.page[hidden] { display: none; }
+.page { height: 100%; }

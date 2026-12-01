@@ -1,8 +1,8 @@
 // Avatar library: every shipped pack and its looks. A look can be opened in a virtual player now, or chosen as the
 // avatar Mochi wears from its next start.
 import { useEffect, useState } from 'react';
-import { saveSettings, settings as loadSettings } from '../avatar.ts';
-import { looks as loadLooks, openPlayer, Refused, type Look } from '../players.ts';
+import { saveSettings, settings as loadSettings } from '../../avatar.ts';
+import { looks as loadLooks, openPlayer, Refused, type Look } from '../../players.ts';
 import './library.css';
 
 export function Library({ onOpened }: { onOpened: () => void }) {

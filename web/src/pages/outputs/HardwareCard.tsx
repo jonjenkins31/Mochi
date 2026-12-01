@@ -1,8 +1,8 @@
 // The hardware output: the avatar's stream as the panel receives it, with the panel's own size, levels and colour
 // order applied. Virtual players never arrive here.
 import { useEffect, useState } from 'react';
-import { settings as load, type Panel } from '../avatar.ts';
-import { StreamView } from '../StreamView.tsx';
+import { settings as load, type Panel } from '../../avatar.ts';
+import { StreamView } from '../../StreamView.tsx';
 
 export function HardwareCard() {
   const [panel, setPanel] = useState<Panel | null>(null);
