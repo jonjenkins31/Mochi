@@ -19,12 +19,16 @@ fps = 30
 most = 4
 
 [config.panel]
-# The hardware panel the avatar's stream is converted for (hardware/panel.py; GET /hardware/stream). These are the
-# knobs a real panel needs turning: its size, how bright it may run (0..1), its gamma (LEDs want about 2.2) and
-# the order its driver takes the colours in. The Settings page changes them while the app runs.
+# The hardware panel the avatar's stream is converted for (jaeger-module-hardware; GET /hardware/stream). These are
+# the knobs a real panel needs turning: its size, how bright it may run (0..1), its gamma (LEDs want about 2.2),
+# the order its driver takes the colours in, and how it is mounted (rotate: 0/90/180/270 clockwise; flip: mirrored).
+# The Settings page changes them while the app runs. To light a real panel from it:
+#   venv/bin/python -m jaeger_hardware.display.drive --url <the hardware stream address the app prints> --port ... --baud ...
 width = 64
 height = 64
 fps = 30
 brightness = 1.0
 gamma = 1.0
 order = "RGB"
+rotate = 0
+flip = false

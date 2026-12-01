@@ -19,7 +19,7 @@ import mimetypes
 from urllib.parse import parse_qsl, urlparse
 
 from core import settings as app_settings
-from hardware.panel import Calibration
+from jaeger_hardware.display import Calibration
 
 from . import routes
 from .replies import Bytes, File, Stream

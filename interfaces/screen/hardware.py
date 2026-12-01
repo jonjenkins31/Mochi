@@ -4,12 +4,10 @@
     for wire in hardware.read(): ...     # wire frames (8-byte header, then the panel's bytes), as the engine's streams are
 
 A display driver reads this (GET /hardware/stream) and lights its panel; the Outputs page shows the same bytes. It
-reads the avatar only: virtual players are other bodies and never arrive here. The calibration is read again for
-every frame, so a change on the Settings page shows at once.
+reads the avatar only: virtual players are other bodies and never arrive here. The conversion and the drivers are
+the hardware module's (jaeger-module-hardware, jaeger_hardware.display); this only says which stream is the avatar's.
 """
-from jaeger_animation.avatar.stream import frame, parse
-
-from hardware.panel import convert
+from jaeger_hardware.display import panel_stream
 
 
 class Hardware:
@@ -23,12 +21,4 @@ class Hardware:
 
     def read(self):
         channel = self._channel()
-        if channel is None:
-            return
-        for wire in channel.read():
-            width, height, number = parse(wire)
-            cal = self._calibration()
-            if not width:
-                yield wire                                  # no picture yet
-                continue
-            yield frame(cal.width, cal.height, number, convert(wire[8:], (width, height), cal))
+        return panel_stream(channel.read(), self._calibration) if channel is not None else iter(())

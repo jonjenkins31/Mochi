@@ -4,7 +4,7 @@ import type { Offers } from './players.ts';
 export type Stream = { width: number; height: number; fps: number };
 export type Avatar = { name: string; look: string; offers: Offers; status: string; stream: Stream | null;
   state: { emotion?: string; reaction?: string; act?: string; speaking?: boolean; jaw?: number; gaze?: number[] } };
-export type Panel = { width: number; height: number; fps: number; brightness: number; gamma: number; order: string };
+export type Panel = { width: number; height: number; fps: number; brightness: number; gamma: number; order: string; rotate: number; flip: boolean };
 export type Settings = { player: { avatar?: string }; stream: Partial<Stream>; players: { most?: number }; panel: Panel };
 export type SettingsReply = { settings: Settings; restart: string[]; error?: string };
 

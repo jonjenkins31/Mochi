@@ -21,7 +21,8 @@ ALLOWED = {
     "stream": {"width": whole(32, 1024), "height": whole(32, 1024), "fps": whole(1, 60)},
     "players": {"most": whole(1, 8)},
     "panel": {"width": whole(1, 1024), "height": whole(1, 1024), "fps": whole(1, 60), "brightness": number(0, 1),
-              "gamma": number(0.5, 4), "order": lambda v: v in ORDERS},
+              "gamma": number(0.5, 4), "order": lambda v: v in ORDERS, "rotate": lambda v: v in (0, 90, 180, 270),
+              "flip": lambda v: isinstance(v, bool)},
 }
 
 

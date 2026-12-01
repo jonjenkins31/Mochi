@@ -1,48 +1,14 @@
-"""The hardware's side of the stream: converting for a panel, the settings that calibrate it, and the avatar's routes."""
+"""The hardware output as the app serves it: the settings that calibrate the panel, and the avatar's routes. The
+conversion itself is jaeger-module-hardware's, and is tested there."""
 import json
 import struct
 import urllib.error
 import urllib.request
 
 import pytest
-from PIL import Image
-
 from core import settings
-from hardware.panel import Calibration, convert, curve
 from interfaces.screen.serve import Screen
 from modules import jaeger_animation as face
-
-
-def solid(size, colour):
-    return Image.new("RGB", size, colour).tobytes()
-
-
-def test_a_frame_is_averaged_down_to_the_panel():
-    left_red_right_blue = Image.new("RGB", (8, 4), (255, 0, 0)); left_red_right_blue.paste((0, 0, 255), (4, 0, 8, 4))
-    out = convert(left_red_right_blue.tobytes(), (8, 4), Calibration(width=2, height=1))
-    assert out == bytes([255, 0, 0, 0, 0, 255])
-    checker = Image.new("RGB", (2, 2), (0, 0, 0)); checker.putpixel((0, 0), (255, 255, 255)); checker.putpixel((1, 1), (255, 255, 255))
-    assert convert(checker.tobytes(), (2, 2), Calibration(width=1, height=1)) in (bytes([127] * 3), bytes([128] * 3))   # averaged, not one pixel picked
-
-
-def test_a_wide_frame_is_letterboxed_not_stretched():
-    out = convert(solid((8, 4), (255, 255, 255)), (8, 4), Calibration(width=4, height=4))
-    rows = [out[i * 12:(i + 1) * 12] for i in range(4)]
-    assert rows[0] == bytes(12) and rows[3] == bytes(12) and rows[1] == rows[2] == bytes([255] * 12)
-
-
-def test_brightness_gamma_and_colour_order():
-    grey = solid((1, 1), (128, 128, 128))
-    assert convert(grey, (1, 1), Calibration(width=1, height=1, brightness=0.5)) == bytes([64] * 3)
-    assert convert(grey, (1, 1), Calibration(width=1, height=1, gamma=2.2))[0] == round(255 * (128 / 255) ** 2.2)
-    assert convert(solid((1, 1), (10, 20, 30)), (1, 1), Calibration(width=1, height=1, order="GRB")) == bytes([20, 10, 30])
-    assert curve(Calibration(brightness=0))[255] == 0 and curve(Calibration())[255] == 255
-
-
-@pytest.mark.parametrize("bad", [dict(width=0), dict(brightness=1.5), dict(gamma=0), dict(order="XYZ"), dict(fps=0)])
-def test_a_calibration_that_is_not_a_panel_is_refused(bad):
-    with pytest.raises(ValueError):
-        Calibration(**bad)
 
 
 def test_settings_lay_over_the_manifest_and_refuse_what_they_do_not_know(tmp_path):
@@ -52,10 +18,11 @@ def test_settings_lay_over_the_manifest_and_refuse_what_they_do_not_know(tmp_pat
     settings.save({"stream": {"fps": 15}}, file=file)
     loaded = settings.load(file=file)
     assert (loaded["panel"]["width"], loaded["panel"]["order"], loaded["panel"]["height"], loaded["stream"]["fps"]) == (32, "GRB", 64, 15)
-    for bad in ({"panel": {"width": 0}}, {"panel": {"colour": 1}}, {"mind": {"tools": True}}, {"panel": {"order": "XYZ"}}, {"stream": {"fps": True}}, []):
+    settings.save({"panel": {"rotate": 90, "flip": True}}, file=file)
+    for bad in ({"panel": {"width": 0}}, {"panel": {"rotate": 45}}, {"panel": {"flip": "yes"}}, {"panel": {"colour": 1}}, {"mind": {"tools": True}}, {"panel": {"order": "XYZ"}}, {"stream": {"fps": True}}, []):
         with pytest.raises(ValueError):
             settings.save(bad, file=file)
-    assert settings.load(file=file) == loaded
+    assert settings.load(file=file) == {**loaded, "panel": {**loaded["panel"], "rotate": 90, "flip": True}}
     file.write_text("not json")
     assert settings.load(file=file)["panel"]["width"] == 64
 

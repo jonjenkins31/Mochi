@@ -130,6 +130,7 @@ def main():
     screen = Screen(screen_worker, {'name': manifest['name'], 'stage': url, 'voice': False, 'look': avatar or 'the pinned bundle',   # the face plays her voice
                                     'suggestions': [f"Hi {manifest['name']}!", 'Tell me a joke', 'How are you feeling?']}, players=players, avatar=device.body, settings=config, device=device).start()
     print(f"{manifest['name']} {manifest['version']}: face at {url}, window page at {screen.url}", flush=True)
+    if screen.hardware.available: print(f"Hardware panel stream (for jaeger_hardware.display.drive): {screen.url}hardware/stream", flush=True)
     again = threading.Event()               # set by the page (POST /app/restart): close, then start again with the saved settings
     def restart():
         again.set()

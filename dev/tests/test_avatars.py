@@ -81,11 +81,11 @@ def test_one_broken_pack_is_named_in_the_list_and_the_rest_still_show(tmp_path, 
     assert rows[0]["reason"]
 
 
-def test_every_look_but_the_two_screen_looks_opens_as_a_body():
+def test_every_look_opens_as_a_body():
+    """All 109: clip looks, live rigs, and the two screen looks (worn by a screen body from the catalog)."""
     from modules import jaeger_animation as face
     rows = face.pack_looks()
-    assert sum(r["body"] for r in rows) == 107
-    assert sorted(f"{r['pack']}/{r['key']}" for r in rows if not r["body"]) == ["bender/screen", "omni_core/omni_screen"]
+    assert len(rows) == 109 and all(r["body"] for r in rows)
 
 
 def test_a_clip_look_opens_as_a_body_and_streams_at_the_asked_size():

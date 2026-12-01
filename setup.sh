@@ -50,6 +50,7 @@ install_jaeger() {          # $1 = sibling dir   $2 = repo name
 install_jaeger ../JaegerOS         JaegerOS
 install_jaeger ../jaeger-module-animation jaeger-module-animation
 install_jaeger ../jaeger-module-kokoro    jaeger-module-kokoro
+install_jaeger ../jaeger-module-hardware  jaeger-module-hardware
 install_jaeger ../jaeger-module-whisper   jaeger-module-whisper
 # The mind. Folder name and GitHub repo name match (jaeger-module-*), so the
 # helper works for both the sibling checkout and the URL fallback.
@@ -76,7 +77,7 @@ import importlib, os
 # Same switch main() sets: importing jaeger_agent registers ~96 tools,
 # and a version check has no business paying for that.
 os.environ.setdefault("JAEGER_AGENT_NO_TOOLS", "1")
-for name in ("jaeger_os", "jaeger_animation", "jaeger_kokoro_tts",
+for name in ("jaeger_os", "jaeger_animation", "jaeger_hardware", "jaeger_kokoro_tts",
              "jaeger_whisper_stt", "jaeger_agent"):
     try:
         print(f"  {name:20} {importlib.import_module(name).__version__}")

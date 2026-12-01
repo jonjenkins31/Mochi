@@ -30,6 +30,8 @@ export function Settings({ health }: { health: Health | null }) {
           <Field label="Brightness" hint="0 to 1" value={s.panel.brightness} min={0} max={1} step={0.05} onChange={v => change('panel', 'brightness', v)} />
           <Field label="Gamma" hint="LEDs want about 2.2" value={s.panel.gamma} min={0.5} max={4} step={0.1} onChange={v => change('panel', 'gamma', v)} />
           <label>Colour order<select value={s.panel.order} onChange={e => change('panel', 'order', e.target.value)}>{ORDERS.map(o => <option key={o}>{o}</option>)}</select></label>
+          <label>Mounted turned<select value={s.panel.rotate ?? 0} onChange={e => change('panel', 'rotate', +e.target.value)}>{[0, 90, 180, 270].map(t => <option key={t} value={t}>{t}°</option>)}</select><small>clockwise</small></label>
+          <label>Mounted mirrored<select value={s.panel.flip ? 'yes' : 'no'} onChange={e => change('panel', 'flip', e.target.value === 'yes')}><option>no</option><option>yes</option></select></label>
         </div></section>
       <section><h3>Avatar stream</h3><p>The size and rate the avatar is drawn at. Smaller is less to draw and move. Used from the next start.</p>
         <div className="fields">

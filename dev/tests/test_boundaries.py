@@ -8,12 +8,12 @@ import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 APP = ("core", "interfaces", "modules")
-#: module -> why the app must not import it. hardware/ is exempt for pixels: converting a frame for a panel is the hardware's side.
+#: module -> why the app must not import it. Converting a frame for a panel is the hardware module's (jaeger_hardware), not done here.
 FORBIDDEN = {
     "jaeger_animation.node": "the animation node: read its stream, do not call it",
     "jaeger_animation.adapters": "decoders are the engine's business",
     "jaeger_animation.play": "the engine's own player",
-    "PIL": "decoding and drawing are the engine's job (hardware/ converts for a panel)",
+    "PIL": "decoding and drawing are the engine's job; converting for a panel is jaeger_hardware's",
     "numpy": "if the app needs pixels, it is doing the engine's work",
     "yaml": "packs are read by the engine, never parsed here",
     "PySide6": "the Qt UI was retired on November 30, 2026; the app's UI is the web screen",
@@ -43,6 +43,6 @@ def test_the_app_never_does_the_engines_work():
 
 def test_no_file_in_the_app_has_grown_into_a_god_file():
     """One responsibility per file. 220 lines is where a file here has started doing two jobs."""
-    long = {str(p.relative_to(ROOT)): n for folder in (*APP, "hardware") for p in (ROOT / folder).rglob("*.py")
+    long = {str(p.relative_to(ROOT)): n for folder in APP for p in (ROOT / folder).rglob("*.py")
             if (n := len(p.read_text().splitlines())) > 220}
     assert long == {}
