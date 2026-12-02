@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Mochi — A virtual character you can run — a JaegerOS app that plays a character pack, and any media you hand it. Built on JaegerOS, the Jaeger ecosystem's local-first, modular runtime.">
-<meta property="og:title" content="Mochi — a face that works before a mind that talks">
-<meta property="og:description" content="A virtual character you can run — a JaegerOS app that plays a character pack, and any media you hand it.">
+<meta name="description" content="Mochi — the hardware-robot template for the Jaeger stack. Jaeger Agent's desktop app running on this project's 57 avatar packs, assets, scenes, settings and hardware choice.">
+<meta property="og:title" content="Mochi — the hardware-robot template for the Jaeger stack">
+<meta property="og:description" content="A demo of virtual hardware and the place avatar packs are tested for hardware. The application is Jaeger Agent; Mochi supplies its packs, assets, scenes, settings and hardware choice.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0d1117">
-<title>Mochi — a face that works before a mind that talks</title>
+<title>Mochi — the hardware-robot template for the Jaeger stack</title>
 <link rel="icon" type="image/png" href="https://jenkinsrobotics.com/wp-content/uploads/2021/04/cropped-cropped-Jenkins-logo-transparent-1.png">
 <style>
   /* ── Palette + design system CLONED from JROS-site/index.html ──
@@ -231,8 +231,8 @@
   .milestone h3 { margin: 0 0 8px; color: var(--heading); font-size: 17px; letter-spacing: -0.01em; }
   .milestone p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
 
-  .install-grid { margin-top: 44px; display: grid; grid-template-columns: 1fr; gap: 20px; max-width: 760px; }
-  .step { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; position: relative; }
+  .install-grid { margin-top: 44px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 760px; }
+  .step { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; position: relative; min-width: 0; }  /* min-width: a long command scrolls inside its box, not the page */
   .step .n { position: absolute; top: -14px; left: 18px; background: var(--accent); color: #fff; font-family: var(--mono); font-weight: 700; font-size: 14px; padding: 3px 10px; border-radius: 999px; box-shadow: 0 4px 12px var(--glow); }
   .step h3 { margin: 8px 0 8px; color: var(--heading); font-size: 16px; }
   .step p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
@@ -275,7 +275,7 @@
       <a href="#architecture">Architecture</a>
       <a href="#install">Install</a>
       <a href="#roadmap">Roadmap</a>
-      <a class="btn" href="https://github.com/JenkinsRobotics/Mochi" target="_blank" rel="noopener">GitHub →</a>
+      <a class="btn" href="https://github.com/jonjenkins31/Mochi" target="_blank" rel="noopener">GitHub →</a>
     </div>
   </div>
 </nav>
@@ -294,7 +294,7 @@
     <div class="dot e"></div>
   </div>
   <div class="wrap">
-    <div class="badge"><span class="dot"></span> v5.0 — the player · Apache-2.0</div>
+    <div class="badge"><span class="dot"></span> v5.1.0 · December 2, 2026 · Apache-2.0</div>
 
     <div class="hero-logo" aria-hidden="true">
       <img class="hero-mark" src="https://jenkinsrobotics.com/wp-content/uploads/2021/04/cropped-cropped-Jenkins-logo-transparent-1.png"
@@ -302,32 +302,33 @@
       <div class="wordmark">Mochi</div>
     </div>
 
-    <p class="slogan">// a face that works before a mind that talks</p>
+    <p class="slogan">// the hardware-robot template for the Jaeger stack</p>
 
-    <h1>A character, <span class="grad">composed not coded</span></h1>
+    <h1>A robot's app, <span class="grad">thin on purpose</span></h1>
 
-    <p class="lede">A virtual character you can run — a JaegerOS app that plays a character pack, and any media you hand it.</p>
+    <p class="lede">Mochi is a demo of virtual hardware, a step towards the real pan-tilt display head JP01, and the place avatar packs are tested for hardware. The application is Jaeger Agent. Mochi supplies its packs, assets, scenes, settings and hardware choice.</p>
 
     <div class="hero-cta">
       <a class="btn primary" href="#install">Get started →</a>
-      <a class="btn" href="https://github.com/JenkinsRobotics/Mochi" target="_blank" rel="noopener">
+      <a class="btn" href="https://github.com/jonjenkins31/Mochi" target="_blank" rel="noopener">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.1 0 4.6-2.8 5.5-5.5 5.8.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/>
         </svg>
-        Star on GitHub
+        View on GitHub
       </a>
     </div>
 
-    <div class="term" aria-label="install one-liner">
+    <div class="term" aria-label="install and run">
       <div class="term-bar">
         <div class="lights"><span></span><span></span><span></span></div>
-        <span class="ttl">install — bash</span>
+        <span class="ttl">install — sh</span>
         <span style="width:48px"></span>
       </div>
-<pre><span class="cm"># Clone, pin JaegerOS, install editable.</span>
-<span class="pmt">$</span> git clone https://github.com/JenkinsRobotics/Mochi.git
+<pre><span class="cm"># Needs python3.11. setup.sh installs the Jaeger modules.</span>
+<span class="pmt">$</span> git clone https://github.com/jonjenkins31/Mochi.git
 <span class="pmt">$</span> cd Mochi
-<span class="pmt">$</span> pip install -e .<span class="blink">▎</span></pre>
+<span class="pmt">$</span> ./setup.sh
+<span class="pmt">$</span> ./run.sh<span class="blink">▎</span></pre>
     </div>
   </div>
 </header>
@@ -336,21 +337,23 @@
 <section id="what">
   <div class="wrap">
     <div class="eyebrow">// what it is</div>
-    <h2 class="h">An app that owns no engine</h2>
-    <p class="sub">A virtual character you can run — a JaegerOS app that plays a character pack, and any media you hand it.</p>
+    <h2 class="h">The application is Jaeger Agent. Mochi is what the robot owns.</h2>
+    <p class="sub">Mochi is the hardware-robot template for the Jaeger stack: a robot's app, and the place every avatar pack is tested on hardware. What every robot needs comes from modules. Mochi holds only what is its own: 57 avatar packs in <code class="inline">avatars/</code>, its assets and scenes, its settings in <code class="inline">avatar.toml</code>, its binding to the animation engine and its hardware choice.</p>
 
     <p class="sub" style="margin-top: 18px;">
-      Built on <a href="https://github.com/JenkinsRobotics/JaegerOS" target="_blank" rel="noopener">JaegerOS</a>
-      — the framework layer of the Jaeger ecosystem (Bus · Node ·
-      modules/slots · supervisor · safety · contract · capability layer).
-      This repo pins a JaegerOS release; it doesn't fork or edit it.
+      <code class="inline">./run.sh</code> opens
+      <a href="https://github.com/JenkinsRobotics/jaeger-module-agent" target="_blank" rel="noopener">Jaeger Agent</a>
+      1.5.1's full desktop app on this project. It is the same application as
+      Jaeger Agent's own, in a window titled Mochi, on port 8795, with its
+      state kept in <code class="inline">.mochi/agent</code>. A new state
+      folder starts wearing the <code class="inline">mochi</code> pack; after
+      that the avatar is chosen in the app.
     </p>
 
     <p class="sub" style="margin-top: 18px;">
-      One copy of every truth: the module's contract lives in
-      <code class="inline">module.yaml</code>, nowhere else. See this
-      repo's <code class="inline">CONVENTIONS.md</code> for the full
-      ecosystem ruleset this template is built from.
+      The packs are authored in Jaeger Avatar and copied here unchanged,
+      locked by <code class="inline">avatars.lock.json</code>. A test fails
+      if a copy is edited.
     </p>
   </div>
 </section>
@@ -360,38 +363,86 @@
   <div class="wrap">
     <div class="center">
       <div class="eyebrow">// capabilities</div>
-      <h2 class="h">What v5.0 does</h2>
-      <p class="sub">Replace these placeholder cards with what this repo actually does — one card per real capability, not aspirational ones. See <code class="inline">CONVENTIONS.md</code> → "No spec ahead of code."</p>
+      <h2 class="h">What 5.1.0 does</h2>
+      <p class="sub">The solid cards work in this release. The dashed cards under them are not done.</p>
     </div>
 
     <div class="feature-grid">
       <div class="feature">
-        <h3>Plays a character pack</h3>
-        <p>A pack is a folder: an atlas plus a character.yaml declaring its OWN vocabulary of expressions and mouth states. Drop it into characters/ and it plays — no registry, no build step. The engine knows sprite cells and has never heard of &ldquo;happy&rdquo;; the pack supplies the mapping, so a different character with different words runs through the same code.</p>
-        <span class="pill">shipping</span>
+        <h3>Jaeger Agent's desktop app, as Mochi</h3>
+        <p>Every page in Jaeger Agent 1.5.1: Chat (saved chats, tabs, the avatar beside the conversation), Agent space, Scheduled, Customize, Animatronics (scenes, sequences, bitmaps), Robot, Avatar and Settings. The robot pages show this project's packs, assets, scenes and panel settings.</p>
+        <span class="pill">./run.sh</span>
       </div>
 
       <div class="feature">
-        <h3>Plays anything else</h3>
-        <p>Gif, png, mp4, bitmap, sprite sheet, or a procedural scene in Python. The adapter is chosen from the file extension inside the engine, so the player needs to know nothing about decoders. 25 of the 26 procedural scenes written for Mochi 3.0 render unmodified.</p>
-        <span class="pill">shipping</span>
+        <h3>Every avatar pack</h3>
+        <p>All 57 packs are in <code class="inline">avatars/</code>. The engine draws all 109 looks: clip looks, 2D and 3D rigs, and the two screen looks worn by a screen body. The Avatar page has the library, Character, Pack demo and Assets (math animations, GIFs, pictures, motion scripts, bitmaps).</p>
+        <span class="pill">57 packs · 109 looks</span>
       </div>
 
       <div class="feature">
-        <h3>Nothing you work on is hidden</h3>
-        <p>Modules install normally and stay out of sight — until you need one. Copy it into modules/ and yours wins, logged, reversible by deleting the folder. Same rule for characters. It is ROS&rsquo;s workspace overlay, where ~/ws/src beats /opt/ros.</p>
-        <span class="pill">shipping</span>
+        <h3>Any look as the avatar</h3>
+        <p>Activate a pack in the Avatar library while the agent keeps running. Mochi starts in its own pack, <code class="inline">mochi</code>, set by <code class="inline">[config.player]</code> in <code class="inline">avatar.toml</code>. With <code class="inline">--body</code>, pick one with <code class="inline">--avatar PACK[/LOOK]</code>.</p>
+        <span class="pill">works</span>
+      </div>
+
+      <div class="feature">
+        <h3>The agent, voice and hearing</h3>
+        <p>The agent, its tools, voice loop and hearing come from Jaeger Agent, with Kokoro for speech and Whisper for hearing. The model runs on this machine with no server and no API key. Tools are switched in Customize. In the release check one typed line was answered; voice was not exercised through the desktop app on this project.</p>
+        <span class="pill">local model</span>
+      </div>
+
+      <div class="feature">
+        <h3>One stream</h3>
+        <p>The stage, a virtual player and a hardware panel all read the same kind of stream. Its size and rate are settings (<code class="inline">[config.stream]</code> in <code class="inline">avatar.toml</code>, 512 × 512 at 30 fps as shipped). The voice is a stream beside it.</p>
+        <span class="pill">works</span>
+      </div>
+
+      <div class="feature">
+        <h3>Robot pages</h3>
+        <p>Outputs lists displays and sound in one table, with display windows that can open at startup. The hardware panel and System pages sit beside it. Up to four virtual players can be open at once (<code class="inline">[config.players]</code>).</p>
+        <span class="pill">works</span>
+      </div>
+
+      <div class="feature">
+        <h3>Hardware output</h3>
+        <p><code class="inline">GET /hardware/stream</code> is the avatar converted for the panel: size, brightness, gamma, colour order and mounting, calibrated on the Settings page while the app runs. <code class="inline">jaeger_hardware.display.drive</code> sends it to a serial panel. So far that driver has run only in dry mode.</p>
+        <span class="pill">virtual hardware</span>
+      </div>
+
+      <div class="feature">
+        <h3>A body with no desktop</h3>
+        <p><code class="inline">./run.sh --body</code> runs the agent in a body with no desktop around it, for a robot with no screen and for scripted runs. It starts with every tool (107); <code class="inline">--tools short</code> gives the 22-tool core list. Its screen has the robot pages only.</p>
+        <span class="pill">./run.sh --body</span>
       </div>
     </div>
 
-    <!-- On-deck — capabilities in active development, not yet shipped -->
-    <div class="ondeck-divider"><span>// on deck — in active development</span></div>
+    <!-- Not done — stated limits of this release -->
+    <div class="ondeck-divider"><span>// not done</span></div>
 
     <div class="feature-grid">
       <div class="feature dev">
-        <h3>A mind behind the face</h3>
-        <p>v5.1 adds speech, hearing and an agent as three more node blocks in jaeger.toml — already sketched there and disabled. No code in core/ changes when they are enabled, which is the test of whether the composition is real. The expression and mouth axes are already wired: hold a face, alternate the row, and it is talking.</p>
-        <span class="pill dev">planned</span>
+        <h3>No physical panel has been driven</h3>
+        <p>The serial driver speaks JP01's matrix frame command and was run only in dry mode. The hardware panel page was not exercised through the desktop app on this project.</p>
+        <span class="pill dev">not done</span>
+      </div>
+
+      <div class="feature dev">
+        <h3>WebGPU draws only some looks</h3>
+        <p>WebGPU draws the KIN looks only: 11 of the 61 live looks. The 33 LED and study looks are 2D drawings with no GPU renderer to change. The other 17 are three hand-written WebGL shader pipelines that need rewriting for WebGPU; they draw with WebGL. Under WebGPU the robots' screen glow is paler than under WebGL.</p>
+        <span class="pill dev">partial</span>
+      </div>
+
+      <div class="feature dev">
+        <h3>Old Qt app features not rebuilt</h3>
+        <p>The old Qt app was removed on November 30, 2026. Not rebuilt: the multi-track show timeline and MP4 export, the node-graph view of motion scripts, the sprite and character editors (packs are made in Jaeger Avatar), the tic-tac-toe game pane, the camera preview, and picking the hearing and voice pipelines in the app.</p>
+        <span class="pill dev">not rebuilt</span>
+      </div>
+
+      <div class="feature dev">
+        <h3>No packaged app</h3>
+        <p>Mochi is run from its checkout. The Tauri host that once packaged it as a <code class="inline">.app</code> moved to NexusUI on December 1, 2026, as a reference for packaging any app.</p>
+        <span class="pill dev">not done</span>
       </div>
     </div>
   </div>
@@ -401,23 +452,45 @@
 <section id="architecture">
   <div class="wrap">
     <div class="eyebrow">// architecture</div>
-    <h2 class="h">Pinned to JaegerOS, not forked from it.</h2>
+    <h2 class="h">What comes from where</h2>
     <p class="sub">
-      This repo composes onto the Jaeger ecosystem's tier map — see the
-      <a href="https://github.com/JenkinsRobotics/JaegerOS" target="_blank" rel="noopener">JaegerOS</a>
-      repo for the full architecture this template serves.
+      <code class="inline">run.sh</code> starts
+      <code class="inline">jaeger_agent.ui.desktop --project</code> on this
+      folder. The parts are separate modules that
+      <code class="inline">setup.sh</code> installs; a sibling checkout is
+      used when there is one, and GitHub otherwise.
     </p>
 
     <div class="arch">
       <div class="arch-box">
         <h4>// this repo</h4>
         <h3>Mochi</h3>
-        <p>A virtual character you can run — a JaegerOS app that plays a character pack, and any media you hand it. Declares its contract in <code class="inline">module.yaml</code> (slot, topics, tools, requirements) — the single source of truth for what this repo consumes and produces.</p>
+        <p>The robot manifest, the avatar packs in <code class="inline">avatars/</code> (locked by <code class="inline">avatars.lock.json</code>), <code class="inline">assets/</code> and <code class="inline">scenes/</code>, the settings and calibration values in <code class="inline">avatar.toml</code>, and the binding to the animation engine in <code class="inline">modules/</code>.</p>
       </div>
       <div class="arch-box">
-        <h4>// pinned framework</h4>
+        <h4>// the application</h4>
+        <h3>jaeger-module-agent</h3>
+        <p>Jaeger Agent: the agent, its tools, voice loop and hearing, plus the launcher, the pages, the screen server, the settings and editor code and the players. Without a sibling checkout, <code class="inline">setup.sh</code> installs release 1.5.1.</p>
+      </div>
+      <div class="arch-box">
+        <h4>// drawing</h4>
+        <h3>jaeger-module-animation</h3>
+        <p>Reads packs, draws every look, and produces the video and audio streams.</p>
+      </div>
+      <div class="arch-box">
+        <h4>// panels</h4>
+        <h3>jaeger-module-hardware</h3>
+        <p>Converts the stream for a real panel and holds the panel drivers. The panel's size, brightness, gamma, colour order and mounting are in <code class="inline">[config.panel]</code>.</p>
+      </div>
+      <div class="arch-box">
+        <h4>// voice and hearing</h4>
+        <h3>Kokoro and Whisper</h3>
+        <p><code class="inline">jaeger-module-kokoro</code> is the text-to-speech module and <code class="inline">jaeger-module-whisper</code> is the speech-to-text module. Jaeger Agent uses them for its voice loop and hearing.</p>
+      </div>
+      <div class="arch-box">
+        <h4>// framework</h4>
         <h3>JaegerOS</h3>
-        <p>Bus · Node · modules/slots · supervisor · safety · contract · capability layer. This repo builds on a pinned release; JaegerOS itself is never edited to make this repo work.</p>
+        <p>Installed first, because every module pins it. It requires Python 3.11 or 3.12; <code class="inline">setup.sh</code> uses <code class="inline">python3.11</code>.</p>
       </div>
     </div>
   </div>
@@ -427,31 +500,40 @@
 <section id="install">
   <div class="wrap">
     <div class="eyebrow">// install</div>
-    <h2 class="h">Three steps, no dependency hell.</h2>
+    <h2 class="h">Clone, set up, run.</h2>
 
     <div class="install-grid">
       <div class="step">
         <span class="n">1</span>
         <h3>Clone</h3>
-        <p>Standard clone — no special install location required.</p>
-        <pre><span class="pmt">$</span> git clone https://github.com/JenkinsRobotics/Mochi.git
+        <p>Mochi runs from its checkout. There is no packaged app.</p>
+        <pre><span class="pmt">$</span> git clone https://github.com/jonjenkins31/Mochi.git
 <span class="pmt">$</span> cd Mochi</pre>
       </div>
 
       <div class="step">
         <span class="n">2</span>
-        <h3>Pin + install</h3>
-        <p>Fill in the JaegerOS version range, then install editable.</p>
-        <pre><span class="pmt">$</span> cp pyproject.toml.example pyproject.toml
-<span class="cm"># edit the jaeger-os dependency range, then:</span>
-<span class="pmt">$</span> pip install -e .</pre>
+        <h3>Set up</h3>
+        <p>Needs <code class="inline">python3.11</code> (set <code class="inline">PYTHON=</code> to override). Creates <code class="inline">venv/</code>, installs JaegerOS and the animation, Kokoro, hardware, Whisper and Agent modules, then installs Playwright's Chromium.</p>
+        <pre><span class="pmt">$</span> ./setup.sh</pre>
       </div>
 
       <div class="step">
         <span class="n">3</span>
-        <h3>Prove the contract</h3>
-        <p>The module-contract smoke test proves the manifest parses and the factory builds a live node — no real hardware or models needed.</p>
-        <pre><span class="pmt">$</span> pytest src/{{package_name}}/tests</pre>
+        <h3>Run</h3>
+        <p>The desktop app, or the agent in a body with no desktop. <code class="inline">python3 main.py</code> is <code class="inline">./run.sh</code>.</p>
+        <pre><span class="pmt">$</span> ./run.sh                                  <span class="cm"># Jaeger Agent's desktop app as Mochi</span>
+<span class="pmt">$</span> ./run.sh --body --avatar vita/nori_demo     <span class="cm"># no desktop: no screen, or a scripted run</span>
+<span class="pmt">$</span> ./run.sh --body --help                      <span class="cm"># --tools full|short, --mute, --no-mic, ...</span></pre>
+      </div>
+
+      <div class="step">
+        <span class="n">4</span>
+        <h3>Look and test</h3>
+        <p>List every look, show one look's stream in a window, and run the robot tests.</p>
+        <pre><span class="pmt">$</span> venv/bin/python dev/tools/show_look.py --list
+<span class="pmt">$</span> venv/bin/python dev/tools/show_look.py jp01 --size 64
+<span class="pmt">$</span> venv/bin/python -m pytest -q</pre>
       </div>
     </div>
   </div>
@@ -461,25 +543,37 @@
 <section id="roadmap">
   <div class="wrap">
     <div class="eyebrow">// roadmap</div>
-    <h2 class="h">Where it goes</h2>
+    <h2 class="h">Where it is, and what is next</h2>
 
     <div class="roadmap">
       <div class="milestone done">
-        <h4>3.0 — Shipped</h4>
-        <h3>The standalone player</h3>
-        <p>A working character player with its own transport, adapters and GUI. Archived, still readable, and the reference every parity claim is measured against.</p>
+        <h4>Earlier — History</h4>
+        <h3>Mochi 3.0 and 4</h3>
+        <p>Earlier versions are kept in the repository's <code class="inline">archive/</code> folder as history. They are not the current product.</p>
+      </div>
+
+      <div class="milestone done">
+        <h4>5.0 — Done</h4>
+        <h3>The player</h3>
+        <p>Mochi as a player for avatar packs and the files it is given.</p>
+      </div>
+
+      <div class="milestone done">
+        <h4>5.1.0 — This release · December 2, 2026</h4>
+        <h3>Agent, voice and hearing through Jaeger Agent's app</h3>
+        <p><code class="inline">./run.sh</code> opens Jaeger Agent 1.5.1's full desktop app on this project. The screen, launcher, settings and editor code moved to Jaeger Agent; Mochi keeps its packs, assets, scenes, settings and hardware choice.</p>
       </div>
 
       <div class="milestone next">
-        <h4>5.0 — Next</h4>
-        <h3>Rebuilt on JaegerOS</h3>
-        <p>Same job, none of the plumbing. The bus, the node lifecycle and the animation engine all come from the framework; what is left is a manifest, a window, and a character loader.</p>
+        <h4>Next</h4>
+        <h3>Drive a physical panel</h3>
+        <p>Put the hardware stream on a real panel, as a step towards the pan-tilt display head JP01. The serial driver has run only in dry mode so far.</p>
       </div>
 
       <div class="milestone">
-        <h4>Later</h4>
-        <h3>Voice and mind</h3>
-        <p>Kokoro speaks, Whisper listens, an agent drives the face — each a module the manifest binds by slot, none of them imported by this app.</p>
+        <h4>Open — not scheduled</h4>
+        <h3>Remaining gaps</h3>
+        <p>WebGPU for the 17 looks that still draw with WebGL, a packaged app, and the old Qt app's features that were not rebuilt.</p>
       </div>
     </div>
   </div>
@@ -492,11 +586,11 @@
       <img src="https://jenkinsrobotics.com/wp-content/uploads/2021/04/cropped-cropped-Jenkins-logo-transparent-1.png"
            alt="Jenkins Robotics" width="42" height="42" loading="lazy">
       <div>
-        <div class="foot-line">Mochi · Apache-2.0</div>
+        <div class="foot-line">Mochi 5.1.0 · Apache-2.0</div>
         <div class="foot-sub">
           A <a href="https://jenkinsrobotics.com" target="_blank" rel="noopener">Jenkins Robotics</a>
-          project — part of the Jaeger ecosystem, built on
-          <a href="https://github.com/JenkinsRobotics/JaegerOS" target="_blank" rel="noopener">JaegerOS</a>.
+          project — part of the Jaeger ecosystem. The application is
+          <a href="https://github.com/JenkinsRobotics/jaeger-module-agent" target="_blank" rel="noopener">Jaeger Agent</a>.
         </div>
         <div class="foot-motto">&ldquo;Engineering the future, one robot at a time.&rdquo;</div>
       </div>
@@ -504,15 +598,16 @@
     <div class="foot-cols">
       <div class="foot-col">
         <div class="foot-h">Project</div>
-        <a href="https://github.com/JenkinsRobotics/Mochi" target="_blank" rel="noopener">GitHub repo</a>
-        <a href="https://github.com/JenkinsRobotics/Mochi/blob/master/README.md" target="_blank" rel="noopener">README</a>
-        <a href="https://github.com/JenkinsRobotics/Mochi/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="https://github.com/jonjenkins31/Mochi" target="_blank" rel="noopener">GitHub repo</a>
+        <a href="https://github.com/jonjenkins31/Mochi/blob/main/README.md" target="_blank" rel="noopener">README</a>
+        <a href="https://github.com/jonjenkins31/Mochi/issues" target="_blank" rel="noopener">Issues</a>
       </div>
       <div class="foot-col">
         <div class="foot-h">Ecosystem</div>
+        <a href="https://github.com/JenkinsRobotics/jaeger-module-agent" target="_blank" rel="noopener">Jaeger Agent</a>
+        <a href="https://github.com/JenkinsRobotics/jaeger-module-animation" target="_blank" rel="noopener">jaeger-module-animation</a>
+        <a href="https://github.com/JenkinsRobotics/jaeger-module-hardware" target="_blank" rel="noopener">jaeger-module-hardware</a>
         <a href="https://github.com/JenkinsRobotics/JaegerOS" target="_blank" rel="noopener">JaegerOS</a>
-        <a href="https://github.com/JenkinsRobotics/Jaeger-AI" target="_blank" rel="noopener">Jaeger-AI</a>
-        <a href="https://github.com/JenkinsRobotics/JP01" target="_blank" rel="noopener">JP01</a>
       </div>
       <div class="foot-col">
         <div class="foot-h">Jenkins Robotics</div>
