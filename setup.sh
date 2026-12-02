@@ -59,8 +59,8 @@ install_jaeger ../jaeger-module-whisper   jaeger-module-whisper
 # helper works for both the sibling checkout and the URL fallback.
 # llama-cpp-python rides along as a BASE dependency: the brain runs on this
 # machine with no server and no API key.
-# Without a sibling checkout the Agent is its 1.5.1 release, the first with the desktop's --project that run.sh uses.
-install_jaeger ../jaeger-module-agent     jaeger-module-agent "[desktop,browser]" v1.5.1
+# Without a sibling checkout the Agent is its 1.6.0 release (no tag yet, so the commit).
+install_jaeger ../jaeger-module-agent     jaeger-module-agent "[desktop,browser]" 62b6c058d10af8240e67d0e972155bfec89b244c
 
 # Dependencies only — the robot project is a workspace, not a package.
 # The shared launcher receives this root and its modules/ binding explicitly.
