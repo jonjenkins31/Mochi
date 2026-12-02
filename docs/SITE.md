@@ -6,11 +6,13 @@ with a release.
 
 ## Publishing
 
-The page is served from this folder on the release branch, so the repository
-needs no separate site branch. GitHub Pages must be turned on once: Settings →
-Pages → Deploy from a branch → `main`, folder `/docs`. The page is then at
-https://jonjenkins31.github.io/Mochi/ . On December 2, 2026 that address
-answered 404: Pages had not been turned on.
+The `gh-pages` branch holds a copy of this folder's `index.html`, `SITE.md` and
+`.nojekyll` at its root, the same route Jaeger Agent and Jaeger Avatar use. To
+publish, copy them there, commit and push. GitHub Pages must be turned on once
+for the repository: Settings → Pages → Deploy from a branch → `gh-pages`,
+folder `/`. The page is then at https://jonjenkins31.github.io/Mochi/ . On
+December 2, 2026 the branch was pushed and that address answered 404: Pages had
+not been turned on.
 
 ## What it claims
 
