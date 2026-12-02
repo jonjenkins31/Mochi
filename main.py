@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Mochi. `python3 main.py` is `./run.sh`: the app in its own window, with the agent, its voice and its hearing.
-
-Flags are Jaeger Agent's robot launcher's (--avatar PACK[/LOOK], --tools full|short, --mute, --no-mic, --browser, --no-window, --help).
+"""Mochi. `python3 main.py` is `./run.sh`: Jaeger Agent's desktop app on this project, with the agent, its voice
+and its hearing. `--body` first runs the agent in a body with no desktop (run.sh lists both sets of flags).
 """
 import os
 import pathlib

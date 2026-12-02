@@ -6,15 +6,15 @@ hardware. Mochi is thin on purpose. What every robot needs comes from modules; M
 > **Jaeger ecosystem identity**
 > ID: `org.jenkinsrobotics.app.mochi` · Type: **application** · Role: hardware-robot template and avatar test bench
 
-Updated December 1, 2026: the shared launcher and screen now live in Jaeger Agent. Robot-specific assets and bindings stay here. See `dev/docs/reality/STATUS.md`.
+Updated December 2, 2026: `./run.sh` opens Jaeger Agent's full desktop app (1.5.0) on this project. Robot-specific assets and bindings stay here. See `dev/docs/reality/STATUS.md`.
 
 ## Run
 
 ```bash
 ./setup.sh                                  # python3.11; installs the sibling Jaeger modules
-./run.sh                                    # Mochi in its own window, with the agent, its voice and hearing
-./run.sh --avatar vita/nori_demo            # wear any look of any pack in avatars/
-./run.sh --help                             # --tools full|short, --mute, --no-mic, --browser, --no-window, --duplex
+./run.sh                                    # Jaeger Agent's desktop app as Mochi: chats, agent space, robot and avatar pages
+./run.sh --body --avatar vita/nori_demo     # the agent in a body with no desktop: no screen, or a scripted run
+./run.sh --body --help                      # --tools full|short, --mute, --no-mic, --browser, --no-window, --duplex
 venv/bin/python dev/tools/show_look.py --list          # every look
 venv/bin/python dev/tools/show_look.py jp01 --size 64  # one look's stream in a window
 ```
@@ -32,22 +32,22 @@ venv/bin/python dev/tools/show_look.py jp01 --size 64  # one look's stream in a 
 | Launcher, Nexus pages, screen server, settings/editor code, players | `jaeger-module-agent` |
 | Robot manifest, assets, scenes, calibration values and engine binding | this repository |
 
-The moved screen and launcher copies have been removed. `run.sh` calls `jaeger_agent.body.launcher` with this project’s root, settings folder and `modules.jaeger_animation` binding. Agent’s packaged Nexus UI is served by the same guarded HTTP implementation as its Operator app.
+The moved screen and launcher copies have been removed. `run.sh` starts `jaeger_agent.ui.desktop --project` on this folder: the same app as Jaeger Agent's own, on port 8795 with its state in `.mochi/agent`, showing this project's packs, assets, scenes and panel settings. The first run takes the avatar from `avatar.toml`; after that it is chosen in the app. `./run.sh --body` is the older robot launcher (`jaeger_agent.body.launcher` with the `modules.jaeger_animation` binding): its screen has the robot pages only, with no saved chats, agent space or settings pages.
 
 ## Works
 
 - **Every avatar pack.** All 57 packs are in `avatars/` (`dev/tools/sync_avatars.py` copies them from Jaeger Avatar;
   a test fails if the copy is edited). The engine draws all 109 looks: clip looks, 2D and 3D rigs, and the two
   screen looks worn by a screen body.
-- **Any look as the avatar.** `--avatar PACK[/LOOK]`, or choose Wear in the Avatar library while the primary agent keeps running. Who she is and her voice come from her pack. Without `--avatar` Mochi wears its pinned bundle
-  (`avatar.lock.json`), retained as this robot’s existing manifest choice; pack looks now receive vowel shapes too.
-- **The full agent.** Jaeger Agent starts with every tool (107); `--tools short` gives its 22-tool core list.
+- **Any look as the avatar.** Activate a pack in the Avatar library while the agent keeps running; with `--body`, `--avatar PACK[/LOOK]`. Mochi starts in its own pack (`mochi`). `--body --bundle` wears the older pinned bundle
+  (`avatar.lock.json`).
+- **The full agent.** With `--body` Jaeger Agent starts with every tool (107) and `--tools short` gives its 22-tool core list; in the desktop app tools are switched in Customize.
 - **One stream.** The stage, a virtual player and a hardware panel all read the same kind of stream. Its size and
   rate are settings (`[config.stream]` in `avatar.toml`). Her voice is a stream beside it.
-- **Pages.** Home (stage, her state, a button for everything she offers, chat, the agent's activity), Outputs
-  (up to four virtual players on bodies of their own, each able to pop out as a window, and the hardware panel),
-  Perform (scenes), Avatar library, Assets (math animations, GIFs, pictures, motion scripts, bitmaps: any of them
-  plays in a player), Editors (motion scripts, scenes, bitmaps, checked before they are saved), System, Settings.
+- **Pages.** Everything in Jaeger Agent 1.5.0: Chat (saved chats, tabs, the avatar beside the conversation),
+  Agent space, Scheduled, Customize, Animatronics (scenes, sequences, bitmaps), Robot (Outputs: displays and
+  sound in one table, display windows that can open at startup; the hardware panel; System), Avatar (library,
+  Character, Pack demo, Assets: math animations, GIFs, pictures, motion scripts, bitmaps) and Settings.
 - **Hardware output.** `GET /hardware/stream` is the avatar converted for the panel (size, brightness, gamma, colour
   order, mounting), calibrated on the Settings page while the app runs. To put it on a panel:
   `venv/bin/python -m jaeger_hardware.display.drive --url <the address the app prints> --port ... --baud ...`.
@@ -70,7 +70,7 @@ The moved screen and launcher copies have been removed. `run.sh` calls `jaeger_a
 ## Layout
 
 ```
-main.py / run.sh     invoke Jaeger Agent's shared robot launcher
+main.py / run.sh     start Jaeger Agent's desktop app on this project (--body: the robot launcher)
 avatar.toml          settings ([config.player], [config.stream], [config.players], [config.panel])
 avatars/             packs copied from Jaeger Avatar; never edited here
 assets/ scenes/      this robot's files the engine plays
