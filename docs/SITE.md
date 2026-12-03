@@ -1,7 +1,7 @@
 # docs/ — Mochi's project page
 
 `index.html` is the Jaeger ecosystem's shared page (inline CSS and script, no
-build step), filled for Mochi 5.1.0. Edit it here on `dev`; it reaches `main`
+build step), filled for Mochi 5.2.0. Edit it here on `dev`; it reaches `main`
 with a release.
 
 ## Publishing

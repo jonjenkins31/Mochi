@@ -6,7 +6,7 @@ hardware. Mochi is thin on purpose. What every robot needs comes from modules; M
 > **Jaeger ecosystem identity**
 > ID: `org.jenkinsrobotics.app.mochi` · Type: **application** · Role: hardware-robot template and avatar test bench
 
-**Release 5.1.0** (December 2, 2026). The release branch is `main`; ongoing work uses `dev`. `./run.sh` opens Jaeger Agent's full desktop app (1.6.2) on this project. Robot-specific assets and bindings stay here. See `dev/docs/reality/STATUS.md`; the project page is `docs/index.html`.
+**Release 5.2.0** (December 2, 2026). The release branch is `main`; ongoing work uses `dev`. `./run.sh` opens Jaeger Agent's full desktop app (1.6.2) on this project. Robot-specific assets and bindings stay here. See `dev/docs/reality/STATUS.md`; the project page is `docs/index.html`.
 
 ## Run
 

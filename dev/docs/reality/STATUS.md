@@ -1,6 +1,6 @@
 # Mochi status — December 2, 2026
 
-**Release 5.1.0**, on `main` and tagged `v5.1.0`: the agent, its voice and hearing through Jaeger Agent's desktop app. 5.0 was the player. README and the project page (`docs/index.html`) describe this release.
+**Release 5.2.0**, on `main` and tagged `v5.2.0`: Jaeger Agent 1.6.2 (in-app updates, menu bar status, app name, closable reminders). 5.1.0 brought the agent, its voice and hearing through Jaeger Agent's desktop app. 5.0 was the player. README and the project page (`docs/index.html`) describe this release.
 
 `./run.sh` starts Jaeger Agent 1.6.2's desktop app on this project (`jaeger_agent.ui.desktop --project`; release `fdf3357`, tag `v1.6.2`, which the sibling checkout this environment installs is at, and which `setup.sh` fetches when there is no sibling): port 8795, state in `.mochi/agent`, named Mochi. It is the same application as Jaeger Agent's own, so every page it has is here, and its robot pages show this project's 57 packs, assets, scenes and `avatar.toml` panel settings. A new `.mochi/agent` starts wearing the `mochi` pack (`[config.player] avatar`); after that the avatar is chosen in the app.
 
