@@ -6,7 +6,7 @@ hardware. Mochi is thin on purpose. What every robot needs comes from modules; M
 > **Jaeger ecosystem identity**
 > ID: `org.jenkinsrobotics.app.mochi` · Type: **application** · Role: hardware-robot template and avatar test bench
 
-**Release 5.1.0** (December 2, 2026). The release branch is `main`; ongoing work uses `dev`. `./run.sh` opens Jaeger Agent's full desktop app (1.6.1) on this project. Robot-specific assets and bindings stay here. See `dev/docs/reality/STATUS.md`; the project page is `docs/index.html`.
+**Release 5.1.0** (December 2, 2026). The release branch is `main`; ongoing work uses `dev`. `./run.sh` opens Jaeger Agent's full desktop app (1.6.2) on this project. Robot-specific assets and bindings stay here. See `dev/docs/reality/STATUS.md`; the project page is `docs/index.html`.
 
 ## Run
 
@@ -44,7 +44,7 @@ The moved screen and launcher copies have been removed. `run.sh` starts `jaeger_
 - **The full agent.** With `--body` Jaeger Agent starts with every tool (107) and `--tools short` gives its 22-tool core list; in the desktop app tools are switched in Customize.
 - **One stream.** The stage, a virtual player and a hardware panel all read the same kind of stream. Its size and
   rate are settings (`[config.stream]` in `avatar.toml`). Her voice is a stream beside it.
-- **Pages.** Everything in Jaeger Agent 1.6.1: Chat (saved chats, tabs, the avatar beside the conversation),
+- **Pages.** Everything in Jaeger Agent 1.6.2: Chat (saved chats, tabs, the avatar beside the conversation),
   Agent space, Scheduled, Customize, Animatronics (scenes, sequences, bitmaps), Robot (Outputs: displays and
   sound in one table, display windows that can open at startup; the hardware panel; System), Avatar (library,
   Character, Pack demo, Assets: math animations, GIFs, pictures, motion scripts, bitmaps) and Settings.
