@@ -3,7 +3,7 @@
 # Mochi is a WORKSPACE, not a library — it is never installed into
 # anyone's site-packages, and nothing imports it. You run it from this
 # directory with `python3 main.py`, the way a ROS workspace is run.
-# Shared application code is installed from Jaeger Agent; this root holds robot content.
+# The runtime is installed from Jaeger Agent; this root holds robot content and Mochi's own screen (ui/desktop).
 #
 # THE JAEGER PACKAGES ARE DELIBERATELY NOT LISTED HERE. `jaeger-os` and
 # `jaeger-animation` are not on PyPI, so the only way to name them in a

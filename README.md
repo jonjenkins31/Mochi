@@ -12,7 +12,7 @@ hardware. Mochi is thin on purpose. What every robot needs comes from modules; M
 
 ```bash
 ./setup.sh                                  # python3.11; installs the sibling Jaeger modules
-./run.sh                                    # Jaeger Agent's desktop app as Mochi: chats, agent space, robot and avatar pages
+./run.sh                                    # the desktop app as Mochi (ui/desktop on Jaeger Agent's runtime): chats, agent space, robot and avatar pages
 ./run.sh --body --avatar vita/nori_demo     # the agent in a body with no desktop: no screen, or a scripted run
 ./run.sh --body --help                      # --tools full|short, --mute, --no-mic, --browser, --no-window, --duplex
 venv/bin/python dev/tools/show_look.py --list          # every look
@@ -70,7 +70,8 @@ The moved screen and launcher copies have been removed. `run.sh` starts `jaeger_
 ## Layout
 
 ```
-main.py / run.sh     start Jaeger Agent's desktop app on this project (--body: the robot launcher)
+main.py / run.sh     start the desktop app on this project (--body: the robot launcher)
+ui/desktop           Mochi's own screen: a copy of Jaeger Agent's frontend (jaeger-module-agent/ui at fdf3357, v1.6.2) to edit freely
 avatar.toml          settings ([config.player], [config.stream], [config.players], [config.panel])
 avatars/             packs copied from Jaeger Avatar; never edited here
 assets/ scenes/      this robot's files the engine plays
@@ -78,4 +79,4 @@ modules/             this robot's binding to the animation engine
 dev/docs/            design, handoff and current integration status
 ```
 
-Robot tests: `venv/bin/python -m pytest -q`. The screen/guard/player/editor tests moved with their code to Jaeger Agent (`tests/robot_screen` and `ui/src/robot`). There is no separate web build in this repository now.
+Robot tests: `venv/bin/python -m pytest -q`. The screen/guard/player/editor tests moved with their code to Jaeger Agent (`tests/robot_screen` and `ui/src/robot`). Mochi's screen is `ui/desktop`: `./run.sh` builds and serves it (needs npm; without it the screen inside the installed Jaeger Agent is used), and `npm test` there runs its unit tests. The Python behind it is still Jaeger Agent's.

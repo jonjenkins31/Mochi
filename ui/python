@@ -1,0 +1,11 @@
+#!/bin/sh
+# ./run.sh gives this to the desktop as its Python (--runtime-python), so the service the desktop starts serves
+# Mochi's own build, ui/desktop/dist, in place of the one inside the jaeger_agent package.
+# ponytail: sets jaeger_agent.ui.host.STATIC, an internal name (Jaeger AI's studio host does the same); move to a
+# supported option when Jaeger Agent has one.
+root=$(cd "$(dirname "$0")/.." && pwd)
+[ "${1:-} ${2:-}" = "-m jaeger_agent.ui" ] || exec "$root/venv/bin/python" "$@"
+shift 2
+exec "$root/venv/bin/python" -c 'import sys, pathlib, jaeger_agent.ui.host as host
+host.STATIC = pathlib.Path(sys.argv.pop(1))
+raise SystemExit(host.main())' "$root/ui/desktop/dist" "$@"
