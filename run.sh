@@ -1,7 +1,8 @@
 #!/bin/sh
 # This robot supplies its packs, assets, settings and its own screen (ui/desktop, started from Jaeger Agent's);
 # Jaeger Agent is the runtime behind it.
-#   ./run.sh          the desktop app (Mochi's ui/desktop on Jaeger Agent's runtime) on this project: its packs, assets, scenes and panel settings.
+#   ./run.sh          the desktop app (Mochi's ui/desktop on Jaeger Agent's runtime) on this project: its packs, assets,
+#                     scenes and panel settings; and the robot's capability server beside it (robot/README.md).
 #                     Flags are the desktop's (--page NAME, --rich-tui, --help). State is kept in .mochi/agent.
 #   ./run.sh --body   the agent in a body with no desktop around it, for a robot with no screen and for scripted
 #                     runs. Flags follow --body (--avatar PACK[/LOOK], --tools full|short, --mute, --no-mic,
@@ -21,4 +22,9 @@ if command -v npm >/dev/null && { [ ! -f $ui/dist/index.html ] || [ -n "$(find $
   (cd $ui && { [ -d node_modules ] || npm ci; } && npm run build) >&2
 fi
 [ -f $ui/dist/index.html ] && set -- --runtime-python "$PWD/ui/python" "$@"
-exec venv/bin/python -m jaeger_agent.ui.desktop --project "$PWD" --state-dir "$PWD/.mochi/agent" --port 8795 --name Mochi "$@"
+# The robot: its capability server (robot/server.py, robot/README.md) runs beside the app, and is registered with
+# the agent once; the operator owns its grants after that.
+venv/bin/python -m robot connect "$PWD/.mochi/agent" >&2 || echo "robot: not connected (venv/bin/python -m robot connect .mochi/agent)" >&2
+venv/bin/python robot/server.py --http 8797 & robot=$!
+trap 'kill $robot 2>/dev/null' EXIT INT TERM
+venv/bin/python -m jaeger_agent.ui.desktop --project "$PWD" --state-dir "$PWD/.mochi/agent" --port 8795 --name Mochi "$@"

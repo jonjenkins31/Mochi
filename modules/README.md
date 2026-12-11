@@ -5,9 +5,9 @@ The imported Jaeger modules Mochi uses are named explicitly here:
 ```text
 modules/
   jaeger_animation.py
-  jaeger_kokoro_tts.py
-  jaeger_whisper_stt.py
 ```
+
+Voice and hearing are Jaeger Agent's (its tts and stt slots); the robot's abilities are in `robot/`.
 
 The filename tells an operator which package is being integrated. Each file
 contains Mochi's commands and observations for that imported module; it does

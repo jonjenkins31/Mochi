@@ -6,13 +6,22 @@ hardware. Mochi is thin on purpose. What every robot needs comes from modules; M
 > **Jaeger ecosystem identity**
 > ID: `org.jenkinsrobotics.app.mochi` · Type: **application** · Role: hardware-robot template and avatar test bench
 
-**Release 5.2.0** (December 2, 2026). The release branch is `main`; ongoing work uses `dev`. `./run.sh` opens Jaeger Agent's full desktop app (1.7.0) on this project. Robot-specific assets and bindings stay here. See `dev/docs/reality/STATUS.md`; the project page is `docs/index.html`.
+**Release 5.2.0** (December 2, 2026). The release branch is `main`; ongoing work uses `dev`. `./run.sh` opens Jaeger Agent's full desktop app (1.7.0 with the JaegerAI ports, from the sibling checkout) on this project. Robot-specific assets and bindings stay here. See `dev/docs/reality/STATUS.md`; the project page is `docs/index.html`.
+
+**Mochi is set up as a robot.** `robot/` is its capability layer:
+- what it can do, in `capabilities.yaml`;
+- the gate in front of every action: mode, then emergency stop, then limits;
+- a virtual driver;
+- a capability server that gives each granted capability to Jaeger Agent as a tool of its own.
+
+**How a real robot integrates: [robot/README.md](robot/README.md).**
 
 ## Run
 
 ```bash
 ./setup.sh                                  # python3.11; installs the sibling Jaeger modules
-./run.sh                                    # the desktop app as Mochi (ui/desktop on Jaeger Agent's runtime): chats, agent space, robot and avatar pages
+./run.sh                                    # the desktop app as Mochi (ui/desktop on Jaeger Agent's runtime) and the robot's capability server
+venv/bin/python -m robot status             # the robot: mode, emergency stop, capabilities (estop, release, mode, call)
 ./run.sh --body --avatar vita/nori_demo     # the agent in a body with no desktop: no screen, or a scripted run
 ./run.sh --body --help                      # --tools full|short, --mute, --no-mic, --browser, --no-window, --duplex
 venv/bin/python dev/tools/show_look.py --list          # every look
@@ -31,6 +40,7 @@ venv/bin/python dev/tools/show_look.py jp01 --size 64  # one look's stream in a 
 | Avatar packs (authored in Jaeger Avatar, copied here unchanged) | `avatars/`, locked by `avatars.lock.json` |
 | Launcher, Nexus pages, screen server, settings/editor code, players | `jaeger-module-agent` |
 | Robot manifest, assets, scenes, calibration values and engine binding | this repository |
+| The robot's capabilities, their gate, its driver and capability server | `robot/` (this repository) |
 
 The moved screen and launcher copies have been removed. `run.sh` starts `jaeger_agent.ui.desktop --project` on this folder: the same app as Jaeger Agent's own, on port 8795 with its state in `.mochi/agent`, showing this project's packs, assets, scenes and panel settings. The first run takes the avatar from `avatar.toml`; after that it is chosen in the app. `./run.sh --body` is the older robot launcher (`jaeger_agent.body.launcher` with the `modules.jaeger_animation` binding): its screen has the robot pages only, with no saved chats, agent space or settings pages.
 
@@ -42,6 +52,11 @@ The moved screen and launcher copies have been removed. `run.sh` starts `jaeger_
 - **Any look as the avatar.** Activate a pack in the Avatar library while the agent keeps running; with `--body`, `--avatar PACK[/LOOK]`. Mochi starts in its own pack (`mochi`). `--body --bundle` wears the older pinned bundle
   (`avatar.lock.json`).
 - **The full agent.** With `--body` Jaeger Agent starts with every tool (107) and `--tools short` gives its 22-tool core list; in the desktop app tools are switched in Customize.
+- **The robot.** The agent sees seven tools from Mochi's capability server: `mochi_look_at`, `mochi_emote`,
+  `mochi_gesture`, `mochi_show`, `mochi_clear_display`, `mochi_stop` and `mochi_status`.
+  - Each call goes through the gate, and the black box (`.mochi/robot/log.jsonl`) records it.
+  - The operator controls the mode and the emergency stop. The agent cannot.
+  - Voice is open-mic half duplex with echo cancelling.
 - **One stream.** The stage, a virtual player and a hardware panel all read the same kind of stream. Its size and
   rate are settings (`[config.stream]` in `avatar.toml`). Her voice is a stream beside it.
 - **Pages.** Everything in Jaeger Agent 1.7.0: Chat (saved chats, tabs, the avatar beside the conversation),
@@ -73,6 +88,7 @@ The moved screen and launcher copies have been removed. `run.sh` starts `jaeger_
 main.py / run.sh     start the desktop app on this project (--body: the robot launcher)
 ui/desktop           Mochi's own screen: a copy of Jaeger Agent's frontend (jaeger-module-agent/ui at fdf3357, v1.6.2) to edit freely
 avatar.toml          settings ([config.player], [config.stream], [config.players], [config.panel])
+robot/               the robot: capabilities.yaml, the gate, its driver, the capability server (robot/README.md)
 avatars/             packs copied from Jaeger Avatar; never edited here
 assets/ scenes/      this robot's files the engine plays
 modules/             this robot's binding to the animation engine

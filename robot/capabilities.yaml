@@ -1,0 +1,68 @@
+# What this robot can do, as Jaeger Agent sees it: each capability is one tool of the robot's capability server
+# (robot/server.py). The same shape as JP01's hardware/packages/jp01/capabilities.yaml: a summary, the modes it is
+# allowed in, its safety class, its parameters with their limits, and where it is dispatched.
+#
+#   safety: motion   refused while the emergency stop is engaged (it would move a part of a physical robot)
+#   safety: none     allowed while it is engaged (it moves nothing)
+#   dispatch         {target, op}: handed to the driver; targets here are face and display, robot is the server's own
+#
+# A physical robot keeps this file's shape and names its own capabilities, limits and driver.
+
+robot: mochi
+driver: virtual            # robot/virtual.py: the running Mochi app's face and display stand in for hardware
+modes: [bench, teleop, maintenance]
+default_mode: bench        # as JP01: maintenance engages the emergency stop; only an operator changes the mode
+
+capabilities:
+  status:
+    summary: "This robot's mode, its emergency stop, what its display shows, and the emotions and gestures its face offers. Call it before the others to learn valid names."
+    modes: [bench, teleop, maintenance]
+    safety: none
+    params: {}
+    dispatch: {target: robot, op: status}
+
+  look_at:
+    summary: "Turn the head and eyes toward a direction, as the person facing the robot sees it."
+    modes: [bench, teleop]
+    safety: motion
+    params:
+      direction: {type: string, choices: [center, left, right, up, down, up left, up right, down left, down right], default: center}
+    dispatch: {target: face, op: gaze}
+
+  emote:
+    summary: "Show a feeling on the face for about ten seconds. status lists the feelings this face has."
+    modes: [bench, teleop]
+    safety: none
+    params:
+      emotion: {type: string, max_length: 40}
+    dispatch: {target: face, op: emotion}
+
+  gesture:
+    summary: "Perform one gesture or reaction with the head and face. status lists them."
+    modes: [bench, teleop]
+    safety: motion
+    params:
+      name: {type: string, max_length: 40}
+    dispatch: {target: face, op: action}
+
+  show:
+    summary: "Play one of this robot's display assets (a path such as assets/math/rainbow.py: math animations, GIFs, pictures, bitmaps) on its display, replacing what it shows."
+    modes: [bench, teleop]
+    safety: none
+    params:
+      asset: {type: string, max_length: 200}
+    dispatch: {target: display, op: show}
+
+  clear_display:
+    summary: "Stop what the display is showing."
+    modes: [bench, teleop, maintenance]
+    safety: none
+    params: {}
+    dispatch: {target: display, op: clear}
+
+  stop:
+    summary: "Stop everything the robot is doing: eyes centered, display cleared. Allowed in every mode and under the emergency stop."
+    modes: [bench, teleop, maintenance]
+    safety: none
+    params: {}
+    dispatch: {target: robot, op: stop}

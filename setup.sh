@@ -60,7 +60,8 @@ install_jaeger ../jaeger-module-whisper   jaeger-module-whisper
 # llama-cpp-python rides along as a BASE dependency: the brain runs on this
 # machine with no server and no API key.
 # Without a sibling checkout the Agent is its 1.7.0 release.
-install_jaeger ../jaeger-module-agent     jaeger-module-agent "[desktop,browser]" v1.7.0
+# mcp: the robot's capability server (robot/) reaches the agent as an MCP connection (Agent pins mcp<2).
+install_jaeger ../jaeger-module-agent     jaeger-module-agent "[desktop,browser,mcp]" v1.7.0
 
 # Dependencies only — the robot project is a workspace, not a package.
 # The shared launcher receives this root and its modules/ binding explicitly.
