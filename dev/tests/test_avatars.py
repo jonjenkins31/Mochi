@@ -64,9 +64,9 @@ def test_shipped_avatars_match_the_lock():
 def test_shipped_catalog_has_every_pack():
     from modules import jaeger_animation as face
     rows = face.pack_looks()
-    assert len({r["pack"] for r in rows}) == 57
-    assert len(rows) == 109
-    assert sum(r["format"] == "character/v1" for r in rows) == 48
+    assert len({r["pack"] for r in rows}) == 59
+    assert len(rows) == 118
+    assert sum(r["format"] == "character/v1" for r in rows) == 49
     assert all(r["playable"] for r in rows if r["format"] == "character/v1")
 
 
@@ -82,10 +82,10 @@ def test_one_broken_pack_is_named_in_the_list_and_the_rest_still_show(tmp_path, 
 
 
 def test_every_look_opens_as_a_body():
-    """All 109: clip looks, live rigs, and the two screen looks (worn by a screen body from the catalog)."""
+    """All 118: clip looks, live rigs, and the two screen looks (worn by a screen body from the catalog)."""
     from modules import jaeger_animation as face
     rows = face.pack_looks()
-    assert len(rows) == 109 and all(r["body"] for r in rows)
+    assert len(rows) == 118 and all(r["body"] for r in rows)
 
 
 def test_a_clip_look_opens_as_a_body_and_streams_at_the_asked_size():

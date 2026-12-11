@@ -36,7 +36,7 @@ The moved screen and launcher copies have been removed. `run.sh` starts `jaeger_
 
 ## Works
 
-- **Every avatar pack.** All 57 packs are in `avatars/` (`dev/tools/sync_avatars.py` copies them from Jaeger Avatar;
+- **Every avatar pack.** All 59 packs are in `avatars/` (`dev/tools/sync_avatars.py` copies them from Jaeger Avatar;
   a test fails if the copy is edited). The engine draws all 109 looks: clip looks, 2D and 3D rigs, and the two
   screen looks worn by a screen body.
 - **Any look as the avatar.** Activate a pack in the Avatar library while the agent keeps running; with `--body`, `--avatar PACK[/LOOK]`. Mochi starts in its own pack (`mochi`). `--body --bundle` wears the older pinned bundle

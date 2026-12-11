@@ -1,7 +1,7 @@
 schema: avatar/v1
 avatar: mochi
 name: Mochi
-version: 0.3.3
+version: 0.4.0
 description: ''
 default_profile: jaeger_ai
 default_representation: mochi
@@ -404,6 +404,34 @@ representations:
         performance_audio: assets/performance-audio/manifest.json
         kokoro: af_heart
         led: true
+  classic_vector:
+    name: Mochi Classic Vector
+    format: avatar/rig-v1
+    root: assets/vector
+    presentation:
+      render:
+        adapter: vector-clip
+        preset: screen
+        asset: classic.json
+      controls:
+        emotions:
+        - neutral
+        reactions: []
+        actions:
+        - squint_wink
+        - pong
+        - sleep_bubble
+        - tongue
+        - anger
+        - speedometer
+        - scare
+        - tired
+        - hearts_kiss
+        - yawn
+      defaults:
+        library: true
+        tag: Vector performances
+        kokoro: af_nicole
 sources:
   mochi:
     repository: https://github.com/JenkinsRobotics/Mochi

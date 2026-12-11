@@ -150,6 +150,12 @@
       ]
     },
     {
+      "avatar": "gen5_companion",
+      "name": "Gen5 Companion",
+      "manifest": "gen5_companion/avatar.yaml",
+      "sources": []
+    },
+    {
       "avatar": "glados",
       "name": "GLaDOS",
       "manifest": "glados/avatar.yaml",
@@ -339,6 +345,14 @@
       "avatar": "paul_atreides",
       "name": "Paul Atreides",
       "manifest": "paul_atreides/avatar.yaml",
+      "sources": [
+        "jaeger_ai"
+      ]
+    },
+    {
+      "avatar": "pill_bot",
+      "name": "Pill-Bot",
+      "manifest": "pill_bot/avatar.yaml",
       "sources": [
         "jaeger_ai"
       ]

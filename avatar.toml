@@ -6,7 +6,7 @@
 # The avatar Mochi wears: "<pack>" or "<pack>/<look>" from avatars/ (dev/tools/show_look.py --list). The desktop app
 # reads this once, for a new .mochi/agent; after that the avatar is chosen in the app. ./run.sh --body reads it
 # every time, and --bundle there wears the older pinned bundle (avatar.lock.json).
-avatar = "mochi"
+avatar = "jaeger/mascot_2d"   # the Jaeger head, the default across our apps; users pick another in the app
 
 [config.stream]
 # The avatar's video stream when it is worn from a pack (run.sh --avatar): its size and rate. The stage and
