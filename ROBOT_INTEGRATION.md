@@ -1,7 +1,7 @@
 # Robot integration: how a robot joins the Jaeger stack
 
-Mochi is the virtual robot: it is set up the way a physical Jaeger robot is set up, with virtual hardware. This
-folder is the part every robot has and every robot writes for itself: **what the robot can do, the gate in front of
+Mochi is the virtual robot: it is set up the way a physical Jaeger robot is set up, with virtual hardware. Its
+`robot/` folder is the part every robot has and every robot writes for itself: **what the robot can do, the gate in front of
 it, and the driver that does it.** To put Jaeger Agent on a real robot, keep this layout and replace one file
 (the driver) and one table (the capabilities).
 
@@ -12,7 +12,7 @@ it, and the driver that does it.** To put Jaeger Agent on a real robot, keep thi
                                │  hears (stt slot), speaks (tts slot), reasons, calls tools
                                │  its tools include the robot's: mochi_look_at, mochi_show, ...
                                ▼
-                    capability server (this folder)                robot/server.py  (MCP over HTTP, 127.0.0.1:8797)
+                    capability server (robot/)                     robot/server.py  (MCP over HTTP, 127.0.0.1:8797)
                                │  one tool per capability in capabilities.yaml
                                ▼
                     the gate                                       robot/core.py
@@ -32,14 +32,14 @@ and how.
 
 | Piece | File | What it holds | On a physical robot |
 | --- | --- | --- | --- |
-| Capabilities | `capabilities.yaml` | Each ability: summary, modes, safety class, parameters and limits, dispatch target | Same shape (JP01: `hardware/packages/jp01/capabilities.yaml`); its own abilities and limits |
-| Gate | `core.py` | Mode, then emergency stop, then limits; refusals say why; black-box log | Same code. The mode and stop come from the robot's supervisor instead of a file |
-| Driver | `virtual.py` | The app's avatar (`/api/avatar/act`) and a display player (`/players`) | A module with the same three functions that publishes to the robot's bus (JP01: `CapabilityRequest` on `/act/capability`) |
-| Capability server | `server.py` | The capabilities as MCP tools, served on this machine | Runs on the robot, next to its supervisor |
-| Operator controls | `__main__.py` | `mode`, `estop`, `release`, `status`, `call`, `connect` | The console's mode and e-stop buttons, a hardware e-stop |
+| Capabilities | `robot/capabilities.yaml` | Each ability: summary, modes, safety class, parameters and limits, dispatch target | Same shape (JP01: `hardware/packages/jp01/capabilities.yaml`); its own abilities and limits |
+| Gate | `robot/core.py` | Mode, then emergency stop, then limits; refusals say why; black-box log | Same code. The mode and stop come from the robot's supervisor instead of a file |
+| Driver | `robot/virtual.py` | The app's avatar (`/api/avatar/act`) and a display player (`/players`) | A module with the same three functions that publishes to the robot's bus (JP01: `CapabilityRequest` on `/act/capability`) |
+| Capability server | `robot/server.py` | The capabilities as MCP tools, served on this machine | Runs on the robot, next to its supervisor |
+| Operator controls | `robot/__main__.py` | `mode`, `estop`, `release`, `status`, `call`, `connect` | The console's mode and e-stop buttons, a hardware e-stop |
 | Connection | `connect` (run by `run.sh`) | Registers the server with the agent once, all capabilities granted; after that the operator owns the grants | Same |
 
-Around this folder, Mochi is already the rest of a robot:
+Around `robot/`, Mochi is already the rest of a robot:
 
 | Part | Where |
 | --- | --- |
@@ -80,7 +80,7 @@ cleared).
 
 1. **Start from Mochi's layout.** Your robot project has `robot/`, `avatars/`, `assets/`, `avatar.toml` and
    `run.sh`.
-2. **Write `capabilities.yaml`** from the robot's hardware package: one entry per ability the agent may ask for.
+2. **Write `robot/capabilities.yaml`** from the robot's hardware package: one entry per ability the agent may ask for.
    Give the real limits (`min`, `max`, `choices`) and mark anything that moves `safety: motion`. Leave out what the
    agent should never do; the agent can do nothing that is not in this file.
 3. **Write the driver**: `robot/<name>.py` with `run(target, op, args)`, `stop()` and `status()`, each returning a
@@ -97,6 +97,28 @@ cleared).
 6. **Verify on the robot**, not on a desk: every capability once in each mode; a refusal under the stop; `stop` from
    every state; what happens when the agent, the link and the UI drop (the robot must come to rest); and the black
    box against what physically happened.
+
+## Moving Mochi onto a robot: the checklist
+
+The order to take it in. Each step leaves something that runs before the next one starts.
+
+1. **Copy the capabilities.** Read the robot's hardware package (JP01: `hardware/packages/jp01/capabilities.yaml`)
+   and write the subset the agent may use into `robot/capabilities.yaml`, with that robot's limits. Set
+   `driver: <name>` and its modes.
+2. **Write the driver beside the virtual one** (`robot/<name>.py`). Start with `status()` alone, reading the robot's
+   state, and check `venv/bin/python -m robot status` on the robot.
+3. **Add `stop()`**, then one capability that does not move (an emotion on the face, a display). Try it with
+   `venv/bin/python -m robot call ...` before the agent is connected.
+4. **Point the gate at the supervisor** (`core.state()`), so the robot's mode and its e-stop latch are what the gate
+   reads. Check a refusal under the physical e-stop.
+5. **Add the motion capabilities, one at a time**, at reduced limits, each tried with `robot call` and then by the
+   agent in chat. Raise the limits only after a run on the robot.
+6. **Connect the agent** (`./run.sh`, or `venv/bin/python -m robot connect` against the agent's state folder), review
+   the grants in Connections, and try every capability by voice.
+7. **Drop tests**: stop the agent, the server and the network in turn while a capability runs, and check that the
+   robot comes to rest and the black box says so.
+
+Keep `driver: virtual` working beside the new driver: it is how the agent side is tested away from the robot.
 
 ## Commands
 

@@ -14,7 +14,7 @@ hardware. Mochi is thin on purpose. What every robot needs comes from modules; M
 - a virtual driver;
 - a capability server that gives each granted capability to Jaeger Agent as a tool of its own.
 
-**How a real robot integrates: [robot/README.md](robot/README.md).**
+**How a real robot integrates: [ROBOT_INTEGRATION.md](ROBOT_INTEGRATION.md).**
 
 ## Run
 
@@ -88,7 +88,7 @@ The moved screen and launcher copies have been removed. `run.sh` starts `jaeger_
 main.py / run.sh     start the desktop app on this project (--body: the robot launcher)
 ui/desktop           Mochi's own screen: a copy of Jaeger Agent's frontend (jaeger-module-agent/ui at fdf3357, v1.6.2) to edit freely
 avatar.toml          settings ([config.player], [config.stream], [config.players], [config.panel])
-robot/               the robot: capabilities.yaml, the gate, its driver, the capability server (robot/README.md)
+robot/               the robot: capabilities.yaml, the gate, its driver, the capability server (ROBOT_INTEGRATION.md)
 avatars/             packs copied from Jaeger Avatar; never edited here
 assets/ scenes/      this robot's files the engine plays
 modules/             this robot's binding to the animation engine

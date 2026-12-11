@@ -27,7 +27,7 @@ server on 127.0.0.1:8797 beside the app and registers it with the agent the firs
 Verified on the running app:
 - In chat, the agent called `mochi_look_at` and `mochi_show`, and the avatar and display followed.
 - Under the emergency stop, `look_at` was refused, and the agent said why.
-- `stop` and maintenance mode behaved as `robot/README.md` describes.
+- `stop` and maintenance mode behaved as `ROBOT_INTEGRATION.md` describes.
 - Calls take about 50 ms.
 - The tests pass: 18, including `dev/tests/test_robot.py`.
 
